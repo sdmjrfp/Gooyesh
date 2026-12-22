@@ -62,7 +62,28 @@ struct GeminiError: LocalizedError {
     var message: String
     var retryAfter: Double?
 
-    var isRetryable: Bool { [408, 429, 500, 502, 503, 504].contains(status) }
+    /// Google is overloaded; long audio is refused first, so splitting the chunk helps.
+    var isOverloaded: Bool { status == 503 || status == 500 || status == 504 }
+
+    /// A daily quota is exhausted: retrying today is pointless.
+    var isDailyQuota: Bool {
+        guard status == 429 else { return false }
+        let l = message.lowercased()
+        return l.contains("per day") || l.contains("perday") || l.contains("daily")
+    }
+
+    var isRetryable: Bool { [408, 429, 500, 502, 503, 504].contains(status) && !isDailyQuota }
+
+    /// One short line for progress messages.
+    var shortReason: String {
+        switch status {
+        case 503, 500, 504: return "سرور گوگل شلوغ است (\(status))"
+        case 429: return isDailyQuota ? "سهمیهٔ روزانه تمام شده (۴۲۹)" : "سقف دقیقه‌ای پر شده (۴۲۹)"
+        case 408: return "مهلت پاسخ سرور تمام شد (۴۰۸)"
+        case 502: return "خطای موقت سرور گوگل (۵۰۲)"
+        default: return "خطای \(status)"
+        }
+    }
 
     var errorDescription: String? {
         let lower = message.lowercased()
@@ -81,7 +102,13 @@ struct GeminiError: LocalizedError {
             }
             return "دسترسی رد شد (\(status)): \(message)"
         case 404: return "مدل یا فایل پیدا نشد (۴۰۴). نام مدل را در تنظیمات بررسی کنید: \(message)"
-        case 429: return "سقف استفاده پر شده است (۴۲۹). کمی صبر کنید یا نسخهٔ پولی را فعال کنید."
+        case 429:
+            if isDailyQuota {
+                return "سهمیهٔ روزانهٔ نسخهٔ رایگان تمام شده است (۴۲۹). فردا (پس از نیمه‌شب به وقت کالیفرنیا، حدود ۱۱:۳۰ صبح تهران) دوباره شروع کنید تا کار از همان‌جا ادامه یابد، یا نسخهٔ پولی را فعال کنید."
+            }
+            return "سقف استفاده پر شده است (۴۲۹). کمی صبر کنید یا نسخهٔ پولی را فعال کنید.\n(\(message))"
+        case 500, 503, 504:
+            return "سرور گوگل در حال حاضر شلوغ است (\(status)) و درخواست را نپذیرفت. چند دقیقهٔ دیگر دوباره «شروع تبدیل» را بزنید؛ کار از همان‌جا ادامه می‌یابد."
         default: return "خطای سرور (\(status)): \(message)"
         }
     }
@@ -96,9 +123,17 @@ final class GeminiClient {
 
     private var settings: Settings { Settings.shared }
 
-    private func session() -> URLSession {
+    private func session() throws -> URLSession {
         lock.lock(); defer { lock.unlock() }
         let proxy = settings.proxy
+        if proxy.mode == .http || proxy.mode == .socks {
+            if proxy.host.isEmpty {
+                throw GeminiError(status: 0, message: "آدرس پراکسی وارد نشده است. در تنظیمات آدرس و پورت پراکسی را وارد کنید یا «تنظیمات سیستم» را انتخاب کنید.")
+            }
+            if proxy.port == nil {
+                throw GeminiError(status: 0, message: "پورت پراکسی وارد نشده یا نامعتبر است (مثلاً 10808). در تنظیمات آن را درست کنید.")
+            }
+        }
         if let s = cachedSession, cachedProxy == proxy { return s }
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 900
@@ -146,15 +181,53 @@ final class GeminiClient {
         guard let http = response as? HTTPURLResponse else {
             throw GeminiError(status: 0, message: "پاسخ نامعتبر از سرور")
         }
-        if (200..<300).contains(http.statusCode) { return http }
+        if (200..<300).contains(http.statusCode) {
+            if http.url?.path.hasSuffix(":generateContent") == true { settings.countRequest() }
+            return http
+        }
         var message = String(data: data, encoding: .utf8) ?? ""
         if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            let err = obj["error"] as? [String: Any], let m = err["message"] as? String {
             message = m
         }
         if message.count > 600 { message = String(message.prefix(600)) }
-        let retryAfter = (http.value(forHTTPHeaderField: "Retry-After")).flatMap(Double.init)
+        var retryAfter = (http.value(forHTTPHeaderField: "Retry-After")).flatMap(Double.init)
+        if retryAfter == nil, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let details = (obj["error"] as? [String: Any])?["details"] as? [[String: Any]] {
+            for d in details {
+                if let delay = d["retryDelay"] as? String, let secs = Double(delay.trimmingCharacters(in: CharacterSet(charactersIn: "s"))) {
+                    retryAfter = secs
+                }
+                if let violations = d["violations"] as? [[String: Any]] {
+                    let ids = violations.compactMap { $0["quotaId"] as? String }.joined(separator: " ")
+                    if !ids.isEmpty { message += " [\(ids)]" }
+                }
+            }
+        }
+        if http.statusCode < 500, http.url?.path.hasSuffix(":generateContent") == true { settings.countRequest() }
+        Log.write("HTTP \(http.statusCode): \(message)")
         throw GeminiError(status: http.statusCode, message: message, retryAfter: retryAfter)
+    }
+
+    static func isRetryableNetwork(_ error: Error) -> Bool {
+        guard let u = error as? URLError else { return false }
+        return [.timedOut, .networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost, .dnsLookupFailed, .cannotFindHost, .secureConnectionFailed].contains(u.code)
+    }
+
+    /// A short Persian reason for any error, for progress lines.
+    static func reason(_ error: Error) -> String {
+        if let g = error as? GeminiError { return g.shortReason }
+        if let u = error as? URLError {
+            switch u.code {
+            case .timedOut: return "مهلت اتصال تمام شد"
+            case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: return "اتصال به گوگل برقرار نشد (پراکسی/VPN را بررسی کنید)"
+            case .networkConnectionLost: return "اتصال قطع شد"
+            case .notConnectedToInternet: return "اینترنت وصل نیست"
+            case .secureConnectionFailed: return "اتصال امن برقرار نشد (پراکسی/VPN را بررسی کنید)"
+            default: return "خطای شبکه (\(u.code.rawValue))"
+            }
+        }
+        return error.localizedDescription
     }
 
     /// Retries on rate limits, server errors and dropped connections with exponential back-off.
@@ -166,18 +239,17 @@ final class GeminiClient {
                 return try await op()
             } catch {
                 try Task.checkCancellation()
-                let retryable: Bool
                 var wait = delay
+                let retryable: Bool
                 if let g = error as? GeminiError {
                     retryable = g.isRetryable
-                    if let ra = g.retryAfter { wait = max(wait, ra) }
-                } else if let u = error as? URLError {
-                    retryable = [.timedOut, .networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost, .dnsLookupFailed, .cannotFindHost].contains(u.code)
+                    if let ra = g.retryAfter { wait = max(wait, min(ra, 120)) }
                 } else {
-                    retryable = false
+                    retryable = Self.isRetryableNetwork(error)
                 }
+                Log.write("attempt \(attempt) failed: \(Self.reason(error)) — \(error.localizedDescription)")
                 if !retryable || attempt >= attempts { throw error }
-                onRetry?("خطای موقت؛ تلاش دوباره تا \(Int(wait)) ثانیهٔ دیگر (\(attempt)/\(attempts - 1))")
+                onRetry?("\(Self.reason(error))؛ تلاش دوباره تا \(Int(wait)) ثانیهٔ دیگر (\(attempt)/\(attempts - 1))")
                 try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
                 delay = min(delay * 2, 60)
                 attempt += 1
@@ -212,8 +284,7 @@ final class GeminiClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        settings.countRequest()
-        let (data, response) = try await session().data(for: req)
+        let (data, response) = try await (try session()).data(for: req)
         _ = try check(data, response)
         return try Self.parseTranscript(data)
     }
@@ -279,7 +350,7 @@ final class GeminiClient {
         start.setValue(mime, forHTTPHeaderField: "X-Goog-Upload-Header-Content-Type")
         start.setValue("application/json", forHTTPHeaderField: "Content-Type")
         start.httpBody = try JSONSerialization.data(withJSONObject: ["file": ["display_name": fileURL.lastPathComponent]])
-        let (d1, r1) = try await session().data(for: start)
+        let (d1, r1) = try await (try session()).data(for: start)
         let http = try check(d1, r1)
         guard let uploadURLString = http.value(forHTTPHeaderField: "X-Goog-Upload-URL"),
               let uploadURL = URL(string: uploadURLString) else {
@@ -290,7 +361,7 @@ final class GeminiClient {
         up.setValue(String(size), forHTTPHeaderField: "Content-Length")
         up.setValue("0", forHTTPHeaderField: "X-Goog-Upload-Offset")
         up.setValue("upload, finalize", forHTTPHeaderField: "X-Goog-Upload-Command")
-        let (d2, r2) = try await session().upload(for: up, fromFile: fileURL)
+        let (d2, r2) = try await (try session()).upload(for: up, fromFile: fileURL)
         _ = try check(d2, r2)
         return try parseFile(d2)
     }
@@ -316,7 +387,7 @@ final class GeminiClient {
             waited += 2
             var req = URLRequest(url: URL(string: "\(base)/v1beta/\(current.name)")!)
             req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
-            let (d, r) = try await session().data(for: req)
+            let (d, r) = try await (try session()).data(for: req)
             _ = try check(d, r)
             current = try parseFile(d)
         }
@@ -329,7 +400,7 @@ final class GeminiClient {
         var req = URLRequest(url: url)
         req.httpMethod = "DELETE"
         req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
-        _ = try? await session().data(for: req)
+        _ = try? await (try session()).data(for: req)
     }
 
     /// Checks the key, the network path and that the model exists.
@@ -339,7 +410,7 @@ final class GeminiClient {
         var req = URLRequest(url: URL(string: "\(base)/v1beta/models/\(model)")!)
         req.setValue(key, forHTTPHeaderField: "x-goog-api-key")
         req.timeoutInterval = 30
-        let (d, r) = try await session().data(for: req)
+        let (d, r) = try await (try session()).data(for: req)
         _ = try check(d, r)
         let obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any]
         let name = obj?["displayName"] as? String ?? model

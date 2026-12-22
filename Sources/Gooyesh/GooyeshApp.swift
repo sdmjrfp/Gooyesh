@@ -24,6 +24,8 @@ struct GooyeshApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Settings.shared.normalizeProxyFields()
+        Log.write("Gooyesh \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev") started")
         Task { @MainActor in PushToTalk.shared.bootstrap() }
     }
 

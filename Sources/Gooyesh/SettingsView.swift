@@ -60,9 +60,13 @@ struct SettingsView: View {
                         .frame(maxWidth: 360)
                         if settings.proxyMode == .http || settings.proxyMode == .socks {
                             HStack {
-                                TextField("آدرس (مثلاً 127.0.0.1)", text: $settings.proxyHost)
+                                TextField("آدرس (مثلاً 127.0.0.1 یا socks5://127.0.0.1:10808)", text: $settings.proxyHost)
                                     .textFieldStyle(.roundedBorder)
                                     .environment(\.layoutDirection, .leftToRight)
+                                    .onSubmit { settings.normalizeProxyFields() }
+                                    .onChange(of: settings.proxyHost) { _, _ in
+                                        if settings.proxyHost.contains("://") { settings.normalizeProxyFields() }
+                                    }
                                 TextField("پورت", text: $settings.proxyPort)
                                     .textFieldStyle(.roundedBorder)
                                     .frame(width: 90)
@@ -131,6 +135,7 @@ struct SettingsView: View {
     }
 
     private func runTest() {
+        settings.normalizeProxyFields()
         ui.testing = true
         ui.testResult = nil
         Task {

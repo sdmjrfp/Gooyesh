@@ -142,6 +142,44 @@ final class Settings: ObservableObject {
     }
 
     var proxy: ProxySnapshot {
-        ProxySnapshot(mode: proxyMode, host: proxyHost.trimmingCharacters(in: .whitespaces), port: Int(proxyPort.trimmingCharacters(in: .whitespaces)))
+        var mode = proxyMode
+        var host = proxyHost.trimmingCharacters(in: .whitespaces)
+        var port = Int(proxyPort.trimmingCharacters(in: .whitespaces))
+        if mode == .http || mode == .socks, let parsed = Settings.parseProxy(host) {
+            if let m = parsed.mode { mode = m }
+            host = parsed.host
+            if let p = parsed.port { port = p }
+        }
+        return ProxySnapshot(mode: mode, host: host, port: port)
+    }
+
+    /// Accepts "socks5://127.0.0.1:10808", "http://host:port", "host:port" or a bare host.
+    static func parseProxy(_ raw: String) -> (mode: ProxyMode?, host: String, port: Int?)? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        var mode: ProxyMode?
+        if let range = text.range(of: "://") {
+            let scheme = text[..<range.lowerBound].lowercased()
+            mode = scheme.hasPrefix("socks") ? .socks : (scheme.hasPrefix("http") ? .http : nil)
+            text = String(text[range.upperBound...])
+        }
+        if let at = text.lastIndex(of: "@") { text = String(text[text.index(after: at)...]) }
+        if let slash = text.firstIndex(of: "/") { text = String(text[..<slash]) }
+        var port: Int?
+        if let colon = text.lastIndex(of: ":"), let p = Int(text[text.index(after: colon)...]) {
+            port = p
+            text = String(text[..<colon])
+        }
+        text = text.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        return (mode, text, port)
+    }
+
+    /// Splits a pasted proxy URL into the separate fields shown in Settings.
+    func normalizeProxyFields() {
+        guard let parsed = Settings.parseProxy(proxyHost),
+              parsed.mode != nil || parsed.port != nil else { return }
+        if let m = parsed.mode { proxyMode = m }
+        if let p = parsed.port { proxyPort = String(p) }
+        if proxyHost != parsed.host { proxyHost = parsed.host }
     }
 }

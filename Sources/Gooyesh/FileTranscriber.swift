@@ -83,25 +83,17 @@ final class FileTranscriber: ObservableObject {
 
     // MARK: - Processing
 
-    private struct Plan {
-        var chunkLength: Double
-        var ranges: [(start: Double, length: Double)]
+    private struct DonePiece: Codable {
+        var offset: Double
+        var length: Double
+        var transcript: Transcript
     }
 
-    private func plan(duration: Double, diarization: Bool) -> Plan {
-        let chunk: Double = diarization ? 870 : 2700
-        var ranges: [(Double, Double)] = []
-        var t = 0.0
-        while t < duration - 0.5 {
-            var len = min(chunk, duration - t)
-            let remaining = duration - (t + len)
-            if !diarization && remaining > 0 && remaining < 90 { len += remaining }
-            ranges.append((t, len))
-            t += len
-        }
-        if ranges.isEmpty { ranges = [(0, max(duration, 1))] }
-        return Plan(chunkLength: chunk, ranges: ranges)
-    }
+    static let minPieceLength: Double = 90
+    /// Shared across jobs: when Google is overloaded, shorter pieces get through.
+    private var adaptiveLength: Double?
+
+    private func maxPieceLength(diarization: Bool) -> Double { diarization ? 870 : 2700 }
 
     private func cacheDirectory(for job: FileJob, options: TranscriptionOptions) -> URL {
         let attrs = try? FileManager.default.attributesOfItem(atPath: job.url.path)
@@ -113,6 +105,33 @@ final class FileTranscriber: ObservableObject {
         let dir = base.appendingPathComponent("Gooyesh/Jobs/\(hash)", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
+    }
+
+    private func loadProgress(_ cache: URL, maxLength: Double, duration: Double) -> [DonePiece] {
+        let file = cache.appendingPathComponent("progress.json")
+        if let data = try? Data(contentsOf: file), let pieces = try? JSONDecoder().decode([DonePiece].self, from: data) {
+            return pieces
+        }
+        // Version 1.0.0 stored fixed-size chunks as chunk-N.json.
+        var pieces: [DonePiece] = []
+        var i = 0
+        while let data = try? Data(contentsOf: cache.appendingPathComponent("chunk-\(i).json")),
+              let t = try? JSONDecoder().decode(Transcript.self, from: data) {
+            let offset = Double(i) * maxLength
+            pieces.append(DonePiece(offset: offset, length: min(maxLength, duration - offset), transcript: t))
+            i += 1
+        }
+        return pieces
+    }
+
+    private func saveProgress(_ pieces: [DonePiece], cache: URL) {
+        if let data = try? JSONEncoder().encode(pieces) {
+            try? data.write(to: cache.appendingPathComponent("progress.json"), options: .atomic)
+        }
+    }
+
+    private func minutes(_ seconds: Double) -> String {
+        seconds >= 90 ? "\(Int((seconds / 60).rounded())) دقیقه" : "\(Int(seconds)) ثانیه"
     }
 
     private func process(_ job: FileJob) async {
@@ -127,7 +146,7 @@ final class FileTranscriber: ObservableObject {
         let wantSRT = !smart && settings.fileSRT
         let tier = settings.tier
         guard let duration = job.duration else { return }
-        let plan = plan(duration: duration, diarization: options.diarization)
+        let maxLength = maxPieceLength(diarization: options.diarization)
         let cache = cacheDirectory(for: job, options: options)
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("Gooyesh-\(job.id.uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
@@ -135,74 +154,122 @@ final class FileTranscriber: ObservableObject {
 
         job.status = .running
         job.outputs = []
-        job.progress = 0
-        var results: [(offset: Double, transcript: Transcript)] = []
-        let total = plan.ranges.count
+        var pieces = loadProgress(cache, maxLength: maxLength, duration: duration)
+        var cursor = pieces.last.map { $0.offset + $0.length } ?? 0
+        job.progress = min(1, cursor / max(duration, 1))
+        Log.write("job start: \(Int(duration))s, resume at \(Int(cursor))s, diarization \(options.diarization), smart \(options.smart)")
 
         do {
-            for (i, range) in plan.ranges.enumerated() {
+            var successesAtLength = 0
+            while cursor < duration - 0.5 {
                 try Task.checkCancellation()
-                let label = "بخش \(i + 1) از \(total)"
-                let cacheFile = cache.appendingPathComponent("chunk-\(i).json")
-                if let data = try? Data(contentsOf: cacheFile), let t = try? JSONDecoder().decode(Transcript.self, from: data) {
-                    results.append((range.start, t))
-                    job.progress = Double(i + 1) / Double(total)
-                    continue
-                }
+                let target = min(adaptiveLength ?? maxLength, maxLength)
+                var length = min(target, duration - cursor)
+                let remaining = duration - (cursor + length)
+                if remaining > 0 && remaining < 60 && length + remaining <= maxLength { length += remaining }
 
-                let transcript = try await transcribeChunk(job: job, index: i, range: range, label: label, tmp: tmp, options: options, tier: tier)
-                if let data = try? JSONEncoder().encode(transcript) { try? data.write(to: cacheFile) }
-                results.append((range.start, transcript))
-                job.progress = Double(i + 1) / Double(total)
+                let label = "\(SubtitleWriter.timestamp(cursor, srt: false)) تا \(SubtitleWriter.timestamp(cursor + length, srt: false))"
+                do {
+                    let transcript = try await transcribePiece(job: job, start: cursor, length: length, label: label, tmp: tmp, options: options, tier: tier)
+                    pieces.append(DonePiece(offset: cursor, length: length, transcript: transcript))
+                    saveProgress(pieces, cache: cache)
+                    cursor += length
+                    job.progress = min(1, cursor / max(duration, 1))
+                    successesAtLength += 1
+                    if let a = adaptiveLength, a < maxLength, successesAtLength >= 5 {
+                        adaptiveLength = min(maxLength, a * 2)
+                        successesAtLength = 0
+                        Log.write("load eased; trying \(Int(adaptiveLength!))s pieces")
+                    }
+                } catch let error as GeminiError where error.isOverloaded && length > Self.minPieceLength + 1 {
+                    let shorter = max(Self.minPieceLength, (length / 2).rounded())
+                    adaptiveLength = shorter
+                    successesAtLength = 0
+                    Log.write("overloaded at \(Int(length))s; splitting to \(Int(shorter))s")
+                    job.detail = "سرور گوگل شلوغ است؛ صدا به تکه‌های کوتاه‌تر (\(minutes(shorter))) بریده می‌شود…"
+                    try await Task.sleep(nanoseconds: 3_000_000_000)
+                }
             }
 
             job.detail = "در حال ذخیرهٔ خروجی…"
-            job.outputs = try writeOutputs(job: job, results: results, diarization: options.diarization, srt: wantSRT, multiChunk: total > 1)
+            let results = pieces.map { (offset: $0.offset, transcript: $0.transcript) }
+            job.outputs = try writeOutputs(job: job, results: results, diarization: options.diarization, srt: wantSRT, multiChunk: pieces.count > 1)
             try? FileManager.default.removeItem(at: cache)
             job.status = .done
+            job.progress = 1
             job.detail = "تمام شد" + (wantSRT && !job.outputs.contains(where: { $0.pathExtension == "srt" }) ? " (زمان‌بندی برای زیرنویس برنگشت)" : "")
-        } catch is CancellationError {
-            job.status = .cancelled
-            job.detail = "متوقف شد؛ با شروع دوباره از همین‌جا ادامه می‌یابد"
+            Log.write("job done: \(pieces.count) pieces")
         } catch {
-            if Task.isCancelled {
+            if error is CancellationError || Task.isCancelled {
                 job.status = .cancelled
                 job.detail = "متوقف شد؛ با شروع دوباره از همین‌جا ادامه می‌یابد"
             } else {
-                let msg = error.localizedDescription
+                let done = cursor > 0 ? " \(minutes(cursor)) اول تبدیل و نگه داشته شده است؛ با «شروع تبدیل» از همان‌جا ادامه می‌یابد." : ""
+                let msg = error.localizedDescription + done
                 job.status = .failed(msg)
                 job.detail = msg
+                Log.write("job failed at \(Int(cursor))s: \(error.localizedDescription)")
             }
         }
     }
 
-    private func transcribeChunk(job: FileJob, index: Int, range: (start: Double, length: Double), label: String, tmp: URL, options: TranscriptionOptions, tier: Tier) async throws -> Transcript {
+    /// Sends one piece. Waits out per-minute limits and network hiccups; on overload it gives up
+    /// quickly (so the caller can split) unless the piece is already as short as allowed,
+    /// in which case it keeps waiting for up to about 20 minutes.
+    private func transcribePiece(job: FileJob, start: Double, length: Double, label: String, tmp: URL, options: TranscriptionOptions, tier: Tier) async throws -> Transcript {
         var format = preferredFormat
         var triedFallback = false
+        var attempt = 0
+        var waited: Double = 0
+        let isShortest = length <= Self.minPieceLength + 1
         while true {
+            try Task.checkCancellation()
             job.detail = "\(label): آماده‌سازی صدا…"
-            let chunkURL = tmp.appendingPathComponent("chunk-\(index).\(format.ext)")
-            try await AudioChunker.export(source: job.url, start: range.start, length: range.length, to: chunkURL, format: format)
+            let chunkURL = tmp.appendingPathComponent("piece.\(format.ext)")
+            try await AudioChunker.export(source: job.url, start: start, length: length, to: chunkURL, format: format)
             defer { try? FileManager.default.removeItem(at: chunkURL) }
 
-            let tokens = RateLimiter.estimateTokens(seconds: range.length)
-            try await RateLimiter.shared.acquire(tokens: tokens, tier: tier) { seconds in
-                Task { @MainActor in job.detail = "\(label): صبر برای سقف دقیقه‌ای (\(seconds) ثانیه)…" }
+            try await RateLimiter.shared.acquire(tokens: RateLimiter.estimateTokens(seconds: length), tier: tier) { seconds in
+                Task { @MainActor in job.detail = "\(label): صبر برای سقف دقیقه‌ای نسخهٔ \(tier.title) (\(seconds) ثانیه)…" }
             }
 
             do {
-                return try await client.withRetry(onRetry: { msg in
-                    Task { @MainActor in job.detail = "\(label): \(msg)" }
-                }) {
-                    try await self.send(chunkURL: chunkURL, format: format, label: label, job: job, options: options)
-                }
+                return try await send(chunkURL: chunkURL, format: format, label: label, job: job, options: options)
             } catch let error as GeminiError where error.status == 400 && format == .m4a && !triedFallback && !error.message.lowercased().contains("api key") {
-                // Some endpoints reject the M4A container; retry once as WAV and keep using it.
                 format = .wav
                 preferredFormat = .wav
                 triedFallback = true
                 continue
+            } catch {
+                try Task.checkCancellation()
+                attempt += 1
+                let g = error as? GeminiError
+                Log.write("piece \(Int(start))+\(Int(length))s attempt \(attempt): \(GeminiClient.reason(error)) — \(error.localizedDescription)")
+
+                if let g, g.isOverloaded {
+                    // A longer piece: one quick retry, then let the caller split it.
+                    if !isShortest && attempt >= 2 { throw g }
+                    let wait = isShortest ? min(180, 15 * pow(2, Double(min(attempt - 1, 4)))) : 8
+                    if isShortest && waited + wait > 1200 { throw g }
+                    try await countdown(job: job, label: label, reason: g.shortReason, seconds: wait)
+                    waited += wait
+                    continue
+                }
+                let retryable = g?.isRetryable ?? GeminiClient.isRetryableNetwork(error)
+                if !retryable || attempt >= 6 { throw error }
+                var wait = min(60, 5 * pow(2, Double(attempt - 1)))
+                if let ra = g?.retryAfter { wait = max(wait, min(ra, 120)) }
+                try await countdown(job: job, label: label, reason: GeminiClient.reason(error), seconds: wait)
             }
+        }
+    }
+
+    private func countdown(job: FileJob, label: String, reason: String, seconds: Double) async throws {
+        var left = Int(seconds.rounded())
+        while left > 0 {
+            job.detail = "\(label): \(reason)؛ تلاش دوباره تا \(left) ثانیهٔ دیگر…"
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+            left -= 1
         }
     }
 
