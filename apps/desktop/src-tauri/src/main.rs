@@ -7,15 +7,18 @@ use std::{
 
 use gooyesh_core::{
     database::{Database, JobRecord, NewJob},
-    AudioSource, EngineKind, EngineSelection,
+    AudioSource, EngineSelection,
 };
+use gooyesh_platform::{CredentialStore, NativeCredentialStore};
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, State};
 
 static JOB_SEQUENCE: AtomicU64 = AtomicU64::new(1);
+const GEMINI_KEY_NAME: &str = "gemini-api-key";
 
 struct AppState {
     database: Mutex<Database>,
+    credentials: NativeCredentialStore,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -170,6 +173,38 @@ fn set_preference(
         .map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+fn has_gemini_api_key(state: State<'_, AppState>) -> Result<bool, String> {
+    state
+        .credentials
+        .read_secret(GEMINI_KEY_NAME)
+        .map(|secret| secret.is_some())
+        .map_err(|_| "secure credential store is unavailable".to_string())
+}
+
+#[tauri::command]
+fn save_gemini_api_key(
+    state: State<'_, AppState>,
+    api_key: String,
+) -> Result<(), String> {
+    let api_key = api_key.trim();
+    if api_key.is_empty() || api_key.len() > 1024 {
+        return Err("کلید API خالی یا بیش از حد بلند است.".into());
+    }
+    state
+        .credentials
+        .save_secret(GEMINI_KEY_NAME, api_key)
+        .map_err(|_| "ذخیره در مخزن امن سیستم‌عامل ناموفق بود.".to_string())
+}
+
+#[tauri::command]
+fn clear_gemini_api_key(state: State<'_, AppState>) -> Result<(), String> {
+    state
+        .credentials
+        .delete_secret(GEMINI_KEY_NAME)
+        .map_err(|_| "حذف از مخزن امن سیستم‌عامل ناموفق بود.".to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -178,6 +213,7 @@ fn main() {
             let database = Database::open(app_data_dir.join("gooyesh.sqlite3"))?;
             app.manage(AppState {
                 database: Mutex::new(database),
+                credentials: NativeCredentialStore::new(),
             });
             Ok(())
         })
@@ -186,7 +222,10 @@ fn main() {
             list_jobs,
             get_job,
             get_preference,
-            set_preference
+            set_preference,
+            has_gemini_api_key,
+            save_gemini_api_key,
+            clear_gemini_api_key
         ])
         .run(tauri::generate_context!())
         .expect("failed to run Gooyesh desktop shell");
