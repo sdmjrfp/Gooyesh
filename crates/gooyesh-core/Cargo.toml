@@ -1,0 +1,12 @@
+[package]
+name = "gooyesh-core"
+version = "0.1.0"
+description = "Gooyesh core: jobs, engines, storage and output, independent of Tauri"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+log = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

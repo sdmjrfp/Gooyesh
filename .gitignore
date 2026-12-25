@@ -4,3 +4,10 @@ build/
 *.xcodeproj
 xcuserdata/
 .DS_Store
+
+# Tauri / Vite migration
+node_modules/
+dist/
+src-tauri/target/
+/target/
+*.log
