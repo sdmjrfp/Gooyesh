@@ -296,3 +296,28 @@ impl Database {
         rows.collect::<Result<Vec<_>, _>>().map_err(DatabaseError::from)
     }
 }
+
+impl Database {
+    pub fn list_jobs(&self, limit: usize) -> Result<Vec<JobRecord>, DatabaseError> {
+        let mut statement = self.connection.prepare(
+            "SELECT id, source, engine, state, created_at_ms, updated_at_ms,
+                    source_name, output_path, model_fingerprint, error_message
+             FROM jobs ORDER BY created_at_ms DESC LIMIT ?1",
+        )?;
+        let rows = statement.query_map([limit.min(100) as i64], |row| {
+            Ok(JobRecord {
+                id: row.get(0)?,
+                source: row.get(1)?,
+                engine: row.get(2)?,
+                state: row.get(3)?,
+                created_at_ms: row.get(4)?,
+                updated_at_ms: row.get(5)?,
+                source_name: row.get(6)?,
+                output_path: row.get(7)?,
+                model_fingerprint: row.get(8)?,
+                error_message: row.get(9)?,
+            })
+        })?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(DatabaseError::from)
+    }
+}
