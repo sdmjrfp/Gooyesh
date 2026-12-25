@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="سند تصمیم معماری فنی Gooyesh؛ برنامه چندسکویی تبدیل گفتار فارسی به متن">
+<title>سند معماری فنی Gooyesh</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172033;--muted:#596579;--line:#dce2ec;--blue:#2457c5;--blue-soft:#edf3ff;--green:#167653;--green-soft:#eaf7f1;--amber:#93610b;--amber-soft:#fff6df;--code:#111827;--shadow:0 12px 34px rgba(20,35,65,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Vazirmatn","Segoe UI",sans-serif;line-height:2;font-size:15px}.wrap{max-width:1120px;margin:36px auto;padding:0 22px}.paper{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.hero{padding:52px 56px 42px;background:linear-gradient(135deg,#10264f,#2457c5);color:#fff}.eyebrow{font-size:12px;letter-spacing:.3px;color:#cbd9ff}.hero h1{font-size:34px;line-height:1.5;margin:12px 0}.hero p{color:#e2eaff;max-width:820px;margin:0}.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.pill{border:1px solid #ffffff55;background:#ffffff16;border-radius:999px;padding:4px 12px;font-size:12px}.content{padding:36px 56px 54px}.notice{padding:16px 18px;border-radius:12px;background:var(--blue-soft);border-right:4px solid var(--blue);margin:18px 0 28px}.notice.green{background:var(--green-soft);border-color:var(--green)}.notice.amber{background:var(--amber-soft);border-color:#d39a28}.toc{background:#f8faff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:24px 0 34px}.toc strong{display:block;margin-bottom:8px}.toc ol{margin:0;padding-right:22px;columns:2}.toc a{color:var(--blue);text-decoration:none}.toc a:hover{text-decoration:underline}h2{font-size:23px;margin:44px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}h3{font-size:17px;margin:26px 0 10px;color:#1c376d}h4{font-size:15px;margin:18px 0 8px}p{margin:10px 0}ul,ol{padding-right:24px}li{margin:5px 0}.subtle{color:var(--muted)}.tag{display:inline-block;font-size:11px;padding:1px 9px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:bold;vertical-align:middle}.tag.blue{background:var(--blue-soft);color:var(--blue)}table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:13px}th,td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}th{background:#f1f5fb;color:#263a62;font-weight:bold}tr:nth-child(even) td{background:#fbfcfe}.ltr{direction:ltr;unicode-bidi:embed;text-align:left;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.code{direction:ltr;text-align:left;white-space:pre;overflow:auto;background:var(--code);color:#e5e7eb;padding:20px;border-radius:12px;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;margin:16px 0}.diagram{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fbfcff;margin:18px 0;text-align:center}.node{display:inline-block;min-width:220px;max-width:100%;padding:12px 16px;border:1px solid #b9c9e8;border-radius:10px;background:#fff;margin:5px}.node.primary{background:var(--blue-soft);border-color:#9bb5ef}.node.core{background:var(--green-soft);border-color:#9fd5bd}.node small{display:block;color:var(--muted);font-size:12px}.arrow{color:#71809a;font-size:20px;line-height:1.4}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:13px}.checklist{list-style:none;padding:0}.checklist li{padding-right:27px;position:relative}.checklist li:before{content:"✓";position:absolute;right:0;color:var(--green);font-weight:bold}.foot{border-top:1px solid var(--line);padding:18px 56px;color:var(--muted);font-size:12px;background:#fafbfd}.small{font-size:12px;color:var(--muted)}a{color:var(--blue)}.break{break-inside:avoid}
+@media(max-width:720px){.wrap{margin:0;padding:0}.paper{border-radius:0}.hero{padding:34px 22px}.hero h1{font-size:26px}.content{padding:24px 20px 36px}.foot{padding:18px 20px}.toc ol{columns:1}.cols{grid-template-columns:1fr}table{font-size:12px}th,td{padding:8px}}
+@media print{body{background:#fff;font-size:12px}.wrap{max-width:none;margin:0;padding:0}.paper{border:0;box-shadow:none;border-radius:0}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact;padding:32px 38px}.content{padding:24px 38px}.toc{break-inside:avoid}h2{break-after:avoid}table,.card,.diagram{break-inside:avoid}a{color:inherit;text-decoration:none}.foot{padding:14px 38px}}
+</style>
+</head>
+<body>
+<div class="wrap"><main class="paper">
+<header class="hero">
+  <div class="eyebrow">سند تصمیم معماری نرم‌افزار · نسخه ۱.۱</div>
+  <h1>معماری فنی پیشنهادی Gooyesh</h1>
+  <p>طراحی یک برنامه دسکتاپ چندسکویی برای تبدیل گفتار فارسی به متن، با تمرکز هم‌زمان بر مصرف پایین منابع در حالت بیکاری و هنگام پردازش، حفظ قابلیت‌های نسخه فعلی و امکان توسعه در آینده.</p>
+  <div class="hero-meta"><span class="pill">macOS · Windows · Linux</span><span class="pill">Tauri 2 + Rust</span><span class="pill">Local ASR + Gemini</span><span class="pill">اولویت: مصرف متعادل و پایین منابع</span></div>
+</header>
+<div class="content">
+<div class="notice green"><strong>تصمیم‌های مصوب این نسخه:</strong> مجوز پروژه GPL-3.0-or-later؛ سه بخش اصلی شامل <span class="ltr">gooyesh-core</span>، <span class="ltr">gooyesh-platform</span> و اپ Tauri؛ TinyASR محلی به‌صورت پیش‌فرض برای Push-to-Talk؛ Gemini برای تبدیل فایل، Diarization و Smart mode؛ و ذخیره تنظیمات غیرحساس در SQLite. TinyASR در Thread اختصاصی همان پروسه، با بارگذاری تنبل و تخلیه پس از بیکاری اجرا می‌شود.</div>
+<nav class="toc"><strong>فهرست مطالب</strong><ol>
+<li><a href="#goals">هدف‌ها و اصول طراحی</a></li><li><a href="#decision">تصمیم‌های فناوری</a></li><li><a href="#architecture">معماری کلان</a></li><li><a href="#modules">ماژول‌ها و مسئولیت‌ها</a></li><li><a href="#resource">مدیریت منابع</a></li><li><a href="#audio">جریان پردازش صوت</a></li><li><a href="#features">قابلیت‌های محصول</a></li><li><a href="#platform">پشتیبانی سیستم‌عامل‌ها</a></li><li><a href="#security">امنیت و حریم خصوصی</a></li><li><a href="#storage">ذخیره‌سازی و داده</a></li><li><a href="#mobile">آینده موبایل</a></li><li><a href="#license">مجوزها و ریسک‌ها</a></li><li><a href="#migration">مهاجرت از Swift</a></li><li><a href="#testing">تست و معیارهای پذیرش</a></li><li><a href="#structure">ساختار مخزن</a></li><li><a href="#roadmap">نقشه راه اجرا</a></li><li><a href="#updates">به‌روزرسانی برنامه و مدل</a></li><li><a href="#open">موارد نیازمند بررسی</a></li>
+</ol></nav>
+
+<section id="goals"><h2>۱. هدف‌ها و اصول طراحی</h2>
+<p>Gooyesh یک ابزار تبدیل گفتار فارسی به متن است که باید هم برای استفاده سریع روزمره (Push-to-Talk) و هم برای تبدیل فایل‌های صوتی و ویدیویی طولانی مناسب باشد. نسخه فعلی بر پایه Swift و فناوری‌های اختصاصی macOS ساخته شده است؛ هدف نسخه جدید، حفظ رفتارهای اصلی و فراهم کردن نسخه‌های Windows و Linux است.</p>
+<h3>اولویت‌های طراحی</h3>
+<ol><li><strong>مصرف پایین در حالت بیکاری:</strong> مدل ASR بارگذاری نشود، پردازش بی‌دلیل اجرا نشود و درخواست شبکه‌ای دوره‌ای وجود نداشته باشد.</li><li><strong>مصرف کنترل‌شده هنگام پردازش:</strong> صف محدود، پردازش تکه‌ای، بافرهای اندازه‌محدود و آزادسازی منابع پس از اتمام کار.</li><li><strong>حفظ تجربه فعلی:</strong> Push-to-Talk، Auto-Paste، تبدیل فایل، TXT/SRT، ادامه پردازش و تنظیمات موتور.</li><li><strong>تفکیک هسته از رابط و سیستم‌عامل:</strong> منطق تجاری به Tauri یا API خاص یک سیستم‌عامل وابسته نباشد.</li><li><strong>توسعه‌پذیری:</strong> امکان افزودن موتورهای ASR یا رابط موبایل بدون بازنویسی هسته.</li><li><strong>سادگی نگهداری:</strong> وابستگی‌های کم و اجتناب از اجرای هم‌زمان چند Runtime غیرضروری.</li></ol>
+</section>
+
+<section id="decision"><h2>۲. تصمیم‌های فناوری</h2>
+<table><thead><tr><th>لایه</th><th>انتخاب</th><th>دلیل</th><th>ملاحظه</th></tr></thead><tbody>
+<tr><td>زبان هسته</td><td><strong>Rust</strong></td><td>کارایی بالا، کنترل دقیق حافظه و Threadها، مناسب برای پردازش صوت و ادغام موتور بومی.</td><td>منحنی یادگیری آن از Swift/JavaScript دشوارتر است؛ طراحی APIهای داخلی باید منظم باشد.</td></tr>
+<tr><td>پوسته دسکتاپ</td><td><strong>Tauri 2</strong></td><td>استفاده از WebView سیستم‌عامل و Backend مبتنی بر Rust؛ معمولاً سبک‌تر از Electron.</td><td>مصرف واقعی به WebView، افزونه‌ها و پیاده‌سازی رابط وابسته است؛ سبک بودن تضمین مطلق نیست.</td></tr>
+<tr><td>رابط کاربری</td><td><strong>Svelte یا Preact + TypeScript</strong></td><td>کامپوننت‌ها و وضعیت UI روشن می‌مانند و سربار Runtime پایین است؛ فونت Vazirmatn داخل بسته قرار می‌گیرد.</td><td>وابستگی‌ها محدود نگه داشته شوند؛ منطق محصول در UI قرار نگیرد.</td></tr>
+<tr><td>ASR محلی</td><td><strong>TinyASR · پیش‌فرض Push-to-Talk</strong></td><td>پردازش محلی و آفلاین، بدون وابستگی به Proxy؛ مناسب مسیر کوتاه گفتار.</td><td>ارزیابی کیفیت فارسی، سازگاری کتابخانه، مجوز مدل و عملکرد فاز ۰ شرط انتشار است.</td></tr>
+<tr><td>ASR ابری</td><td><strong>Gemini API · پیش‌فرض تبدیل فایل</strong></td><td>برای Diarization و Smart mode؛ در فایل، انتخاب TinyASR آفلاین نیز در دسترس است.</td><td>به اینترنت و Proxy دسترسی‌پذیر، سهمیه و قیمت وابسته است.</td></tr>
+<tr><td>داده و تنظیمات غیرحساس</td><td><strong>SQLite · یک منبع حقیقت</strong></td><td>تاریخچه، Job/Chunk، تنظیمات و نسخه Schema در یک پایگاه داده محلی.</td><td>Migration نسخه‌دار و تراکنش برای تغییرات مهم؛ کلید API در این پایگاه ذخیره نمی‌شود.</td></tr>
+<tr><td>ذخیره امن کلید</td><td><strong>مخزن امن سیستم‌عامل</strong></td><td>Keychain در macOS، Credential Manager/DPAPI در Windows و Secret Service یا راهکار مستند در Linux.</td><td>دسترسی و رفتار Linux ممکن است به محیط دسکتاپ وابسته باشد.</td></tr>
+</tbody></table>
+<div class="notice"><strong>چرا Electron یا Flutter انتخاب اصلی نیست؟</strong> Electron معمولاً به‌دلیل همراه داشتن Chromium و Node.js سربار بیشتری دارد. Flutter گزینه چندسکویی معتبر است، اما برای این محصول مزیت روشنی نسبت به Tauri و هسته Rust ندارد. React نیز برای رابط فعلی ضروری نیست؛ اگر پیچیدگی UI در آینده زیاد شد، می‌توان دوباره ارزیابی کرد.</div>
+</section>
+
+<section id="architecture"><h2>۳. معماری کلان سیستم</h2>
+<p>معماری از سه بخش اصلی تشکیل می‌شود: رابط کاربری، هسته Gooyesh و Adapterهای موتور تشخیص گفتار. هسته مستقل Rust مسئول هماهنگی پردازش‌ها و منطق تجاری است. لایه Tauri فقط مرز ارتباط رابط با هسته و قابلیت‌های پوسته دسکتاپ را فراهم می‌کند.</p>
+<div class="diagram">
+  <div class="node primary"><strong>اپ دسکتاپ Tauri</strong><small>Svelte یا Preact · TypeScript</small><small>پنجره اصلی، تنظیمات، تاریخچه، overlay ضبط</small></div>
+  <div class="arrow">↕ فرمان‌ها و رویدادهای Tauri</div>
+  <div class="node core"><strong>Gooyesh Core · Rust</strong><small>هماهنگ‌کننده پردازش، صف، تنظیمات، فایل، تاریخچه و خروجی</small></div>
+  <div class="arrow">↙　　　　　　　　　↘</div>
+  <div class="cols" style="text-align:right">
+    <div class="node"><strong>Local ASR · Thread اختصاصی</strong><small>TinyASR در همان پروسه · lazy load · unload پس از بیکاری</small></div>
+    <div class="node"><strong>Cloud ASR Adapter</strong><small>Gemini API · شبکه · Proxy · بارگذاری فایل</small></div>
+  </div>
+  <div class="arrow">↘　　　　　　　　　↙</div>
+  <div class="node primary"><strong>خروجی و داده مشترک</strong><small>متن، TXT، SRT، Timestamp، تاریخچه و وضعیت Job</small></div>
+</div>
+<h3>قاعده مهم معماری</h3><p>رابط کاربری مستقیماً با TinyASR یا Gemini صحبت نمی‌کند. UI فقط فرمان‌هایی مانند «شروع ضبط»، «تبدیل فایل» یا «لغو Job» را به هسته می‌فرستد. هسته تصمیم می‌گیرد کدام Engine فعال شود و نتیجه را با Eventهای مشخص به UI اعلام می‌کند. این جداسازی مانع وابستگی رابط به جزئیات موتورهای ASR می‌شود.</p>
+</section>
+
+<section id="modules"><h2>۴. ماژول‌ها و مسئولیت‌ها</h2>
+<table><thead><tr><th>ماژول</th><th>مسئولیت</th><th>نمونه عملیات</th></tr></thead><tbody>
+<tr><td><span class="ltr">gooyesh-core</span></td><td>هسته مستقل Rust</td><td>Job و Engine، انتخاب TinyASR/Gemini، SQLite، صوت/فایل، Chunk و Resume، خروجی و رویدادهای محصول.</td></tr>
+<tr><td><span class="ltr">gooyesh-platform</span></td><td>سرویس‌های سیستم‌عامل</td><td>Hotkey، Clipboard، Paste، مجوزها، Tray، Credential Store و Adapterهای macOS/Windows/Linux.</td></tr>
+<tr><td><span class="ltr">apps/desktop</span></td><td>اپ Tauri 2</td><td>پوسته، command/event bridge، پنجره و overlay، رابط Svelte یا Preact و بسته‌بندی.</td></tr>
+</tbody></table>
+<h3>قرارداد مشترک موتور ASR</h3><p>هسته باید با یک Interface/trait ثابت با موتورهای مختلف کار کند. خروجی استاندارد می‌تواند شامل متن، قطعه‌های متن، زمان شروع و پایان، شناسه گوینده، زبان تشخیص‌داده‌شده و هشدارهای موتور باشد. فیلدهایی که یک Engine پشتیبانی نمی‌کند باید اختیاری باشند؛ برای مثال diarization یا word timestamps نباید برای همه موتورها اجباری فرض شود.</p>
+</section>
+
+<section id="resource"><h2>۵. طراحی مدیریت منابع</h2>
+<h3>۵.۱ حالت بیکاری (Idle)</h3><ul class="checklist"><li>مدل TinyASR بارگذاری نشده باشد.</li><li>Thread محلی بیکار باشد و مدل طبق مهلت پنج‌دقیقه‌ای تخلیه شود؛ مهلت قابل تنظیم است و صفر یعنی تخلیه فوری.</li><li>هیچ polling کوتاه‌فاصله‌ای نباشد؛ تنها شبکه دوره‌ای مجاز، یک چرخه سبک بررسی برنامه و مدل حداکثر هر ۲۴ ساعت است و در تنظیمات خاموش می‌شود.</li><li>میکروفون فقط هنگام شروع ضبط باز شود.</li><li>Global Hotkey از سازوکار رویدادمحور سیستم‌عامل استفاده کند.</li><li>پنجره UI در صورت امکان هنگام مخفی بودن کار غیرضروری انجام ندهد.</li><li>System Tray و سرویس‌های ضروری حداقلی باقی بمانند.</li></ul>
+<h3>۵.۲ حالت ضبط</h3><ul><li>فقط دستگاه ورودی صوتی و بافرهای لازم فعال شوند.</li><li>در مسیر Gemini، TinyASR اجرا یا بارگذاری نشود.</li><li>در مسیر TinyASR، صدا به شکل جریانی و با اندازه بافر کنترل‌شده به Thread اختصاصی همان پروسه برسد.</li><li>در صورت پر شدن صف، سیاست backpressure اعمال شود؛ داده صوتی بی‌نهایت در RAM انباشته نشود.</li></ul>
+<h3>۵.۳ حالت تبدیل</h3><ul><li>مدل محلی هنگام شروع اولین Job محلی بارگذاری شود، نه هنگام اجرای برنامه.</li><li>برای چند فایل، صف با concurrency محدود استفاده شود؛ پردازش هم‌زمان نامحدود ممنوع باشد.</li><li>فایل‌های بزرگ به Chunkهای قابل مدیریت تقسیم شوند.</li><li>حافظه Chunkها پس از پردازش آزاد شود و کل فایل بی‌دلیل در RAM نگه داشته نشود.</li><li>در صورت پایان کار یا لغو، منابع، فایل‌های موقت و درخواست‌های باز بسته شوند.</li></ul>
+<h3>۵.۴ چرخه عمر موتور محلی</h3><p>TinyASR داخل پروسه اصلی و روی Thread اختصاصی اجرا می‌شود؛ Worker و IPC جداگانه وجود ندارد. مدل هنگام نخستین Job محلی تنبل بار می‌شود. پس از آخرین Job، پیش‌فرض تخلیه پس از <strong>۵ دقیقه</strong> است؛ مقدار قابل تنظیم است و صفر به معنی تخلیه فوری است. سقف Thread پیش‌فرض ۴ و قابل تنظیم خواهد بود.</p>
+<table><thead><tr><th>وضعیت</th><th>منابع فعال</th><th>مواردی که نباید فعال باشند</th></tr></thead><tbody>
+<tr><td>Idle</td><td>هسته سبک، Tray و Hotkey؛ بررسی اختیاری روزانه به‌روزرسانی</td><td>مدل ASR، ضبط صدا، پردازش فایل، polling کوتاه‌فاصله</td></tr>
+<tr><td>Recording</td><td>میکروفون، بافر صوتی، مسیر Engine انتخابی</td><td>Engine انتخاب‌نشده</td></tr>
+<tr><td>Local processing</td><td>Thread اختصاصی و مدل TinyASR، صف محدود</td><td>ارسال غیرضروری به Gemini</td></tr>
+<tr><td>Cloud processing</td><td>HTTP client و مدیریت فایل/Chunk</td><td>مدل محلی و Worker</td></tr>
+<tr><td>Shutdown</td><td>پاک‌سازی و ذخیره وضعیت</td><td>Thread، Handle، فایل موقت و درخواست باز</td></tr>
+</tbody></table>
+<p class="small">اعداد دقیق RAM/CPU در این سند هدف‌گذاری نشده‌اند؛ باید پس از ساخت نمونه اولیه روی هر سیستم‌عامل اندازه‌گیری شوند. نتیجه به مدل، کیفیت صوت، سخت‌افزار، WebView و تنظیمات پردازش وابسته است.</p>
+</section>
+
+<section id="audio"><h2>۶. جریان پردازش صوت و فایل</h2>
+<h3>۶.۱ Push-to-Talk</h3><ol><li>کاربر کلید میانبر تنظیم‌شده را نگه می‌دارد.</li><li>سرویس Hotkey رویداد شروع را به هسته می‌فرستد.</li><li>هسته مجوز میکروفون و آماده‌بودن دستگاه را بررسی می‌کند.</li><li>ضبط صدا شروع می‌شود و بافر صوتی محدود تشکیل می‌شود.</li><li>با رهاشدن کلید، ضبط متوقف می‌شود.</li><li>Push-to-Talk به‌طور پیش‌فرض TinyASR محلی را اجرا می‌کند و بدون شبکه قابل استفاده است؛ Gemini از تنظیمات قابل انتخاب می‌ماند.</li><li>در مسیر محلی، متن موقت به‌صورت streaming در overlay نمایش داده می‌شود و پس از رهاکردن کلید، second pass روی کل ضبط متن نهایی را می‌سازد.</li><li>متن نهایی به UI اعلام می‌شود.</li><li>در صورت فعال بودن Auto-Paste، متن از طریق Clipboard و API مناسب سیستم‌عامل در برنامه فعال Paste می‌شود.</li><li>محتوای قبلی Clipboard، در صورت امکان و با رعایت محدودیت‌های سیستم‌عامل، بازگردانده می‌شود.</li></ol>
+<h3>۶.۲ تبدیل فایل صوتی/ویدیویی</h3><p>Gemini گزینه پیش‌فرض برای فایل است تا Diarization و Smart mode در دسترس باشند؛ TinyASR گزینه آفلاین است. برای Diarization هر تکه کمتر از ۱۵ دقیقه خواهد بود.</p><ol><li>کاربر فایل یا چند فایل را انتخاب می‌کند.</li><li>نوع فایل، اندازه، مدت و قابلیت خواندن بررسی می‌شود.</li><li>در صورت نیاز، صدا از ویدیو استخراج و به فرمت ورودی موردنیاز Engine تبدیل می‌شود.</li><li>فایل به Chunkهای مناسب تقسیم می‌شود؛ اندازه Chunk باید با محدودیت Engine و کیفیت تشخیص تنظیم شود.</li><li>هر Chunk وضعیت مستقل، شناسه و نتیجه قابل ذخیره دارد.</li><li>پس از پردازش هر بخش، نتیجه و وضعیت در تاریخچه ذخیره می‌شود تا امکان Resume وجود داشته باشد.</li><li>نتایج به ترتیب صحیح ادغام و زمان‌ها نسبت به کل فایل تنظیم می‌شوند.</li><li>خروجی TXT و در صورت پشتیبانی Timestamp، خروجی SRT تولید می‌شود.</li><li>فایل‌های موقت و آپلودهای ابری پس از اتمام یا طبق سیاست نگهداری پاک می‌شوند.</li></ol>
+<h3>۶.۳ Resume و جلوگیری از پردازش تکراری</h3><p>برای هر فایل باید Fingerprint پایدار (مثلاً ترکیبی از مشخصات فایل و هش محتوا یا بخش‌های منتخب) ثبت شود. وضعیت Chunkها، نسخه تنظیمات مهم و Engine استفاده‌شده ذخیره شود. هنگام ادامه پردازش، فقط بخش‌های معتبر و تکمیل‌نشده دوباره اجرا شوند. اگر فایل یا تنظیمات مؤثر تغییر کرده باشد، Resume باید با هشدار یا شروع مجدد کنترل‌شده انجام شود.</p>
+<h3>۶.۴ خروجی مشترک</h3><p>خروجی Engineها به ساختار داخلی یکسان تبدیل شود. نمونه فیلدهای پیشنهادی: <span class="ltr">text</span>، <span class="ltr">segments[]</span>، <span class="ltr">start_ms</span>، <span class="ltr">end_ms</span>، <span class="ltr">speaker_id</span>، <span class="ltr">confidence</span> و <span class="ltr">engine_metadata</span>. قابلیت‌هایی مانند Speaker Diarization و Word-level timestamps فقط وقتی نمایش داده شوند که Engine واقعاً آن‌ها را فراهم کرده باشد.</p>
+</section>
+
+<section id="features"><h2>۷. قابلیت‌های محصول که باید حفظ شوند</h2>
+<table><thead><tr><th>قابلیت فعلی</th><th>پیاده‌سازی در معماری جدید</th><th>نکته پذیرش</th></tr></thead><tbody>
+<tr><td>Push-to-Talk</td><td>Hotkey سراسری در لایه Platform Services</td><td>شروع با فشردن و توقف با رهاکردن کلید؛ رفتار قابل تنظیم.</td></tr>
+<tr><td>Auto-Paste</td><td>Clipboard و Paste بومی سیستم‌عامل</td><td>Paste در برنامه فعال؛ مدیریت مجوزها و Clipboard.</td></tr>
+<tr><td>تبدیل فایل صوتی/ویدیویی</td><td>File Processor و Audio Engine</td><td>فرمت‌های مورد پشتیبانی مشخص و خطای قابل فهم.</td></tr>
+<tr><td>فایل‌های طولانی</td><td>Chunking، صف و Resume</td><td>عدم نیاز به نگهداری کل فایل در RAM.</td></tr>
+<tr><td>TXT و SRT</td><td>ماژول خروجی مستقل</td><td>متن فارسی و زمان‌بندی صحیح زیرنویس.</td></tr>
+<tr><td>Speaker Diarization</td><td>قابلیت اختیاری Engine</td><td>عدم نمایش به‌عنوان قابلیت تضمین‌شده برای موتور فاقد آن.</td></tr>
+<tr><td>Word timestamps</td><td>متادیتای اختیاری خروجی</td><td>حفظ دقت و ترتیب زمانی در صورت پشتیبانی.</td></tr>
+<tr><td>Smart mode</td><td>مرحله پاک‌سازی متن یا قابلیت Engine</td><td>حذف تپق و filler بدون ادعای حفظ Timestamp/diarization در صورت ناسازگاری.</td></tr>
+<tr><td>Gemini Proxy</td><td>HTTP client با پشتیبانی Proxy</td><td>پشتیبانی کنترل‌شده از System Proxy و HTTP/SOCKS5 در صورت سازگاری کتابخانه.</td></tr>
+<tr><td>ذخیره API Key</td><td>Credential Store سیستم‌عامل</td><td>عدم ذخیره کلید در فایل تنظیمات یا Log.</td></tr>
+<tr><td>تاریخچه</td><td>SQLite</td><td>نمایش وضعیت، زمان، Engine و محل خروجی طبق تنظیمات حریم خصوصی.</td></tr>
+</tbody></table>
+</section>
+
+<section id="platform"><h2>۸. پشتیبانی سیستم‌عامل‌ها</h2>
+<table><thead><tr><th>قابلیت</th><th>macOS</th><th>Windows</th><th>Linux</th></tr></thead><tbody>
+<tr><td>رابط Tauri</td><td>WebView سیستم</td><td>WebView2</td><td>WebKitGTK</td></tr>
+<tr><td>ضبط میکروفون</td><td>API بومی macOS</td><td>Windows audio APIs</td><td>PipeWire/PulseAudio یا API سازگار</td></tr>
+<tr><td>Global Hotkey</td><td>نیازمند پیاده‌سازی و مجوزهای مربوط</td><td>APIهای میانبر سراسری</td><td>وابسته به محیط دسکتاپ/Wayland/X11</td></tr>
+<tr><td>Clipboard/Paste</td><td>API بومی و مجوزهای لازم</td><td>Clipboard و شبیه‌سازی/ارسال ورودی</td><td>وابسته به compositor و ابزارهای ورودی</td></tr>
+<tr><td>ذخیره امن کلید</td><td>Keychain</td><td>Credential Manager/DPAPI</td><td>Secret Service یا راهکار امن مستند</td></tr>
+<tr><td>بسته‌بندی</td><td>DMG/APP</td><td>MSI/NSIS یا قالب مناسب</td><td>AppImage/DEB/RPM طبق هدف انتشار</td></tr>
+</tbody></table>
+<div class="notice amber"><strong>ریسک مهم Linux:</strong> Global Hotkey، دسترسی به Clipboard و Auto-Paste در Linux یکسان و تضمین‌شده نیستند؛ تفاوت Wayland و X11 و محیط‌های GNOME/KDE می‌تواند روی رفتار اثر بگذارد. باید دامنه پشتیبانی Linux از ابتدا مشخص و روی محیط‌های هدف تست شود.</div>
+<p>همچنین معماری چندسکویی به معنی آن نیست که یک Build روی macOS همه خروجی‌های نهایی را تولید می‌کند. برای انتشار قابل‌اعتماد، CI با Runnerهای macOS، Windows و Linux یا ماشین‌های Build متناظر در نظر گرفته شود. امضای کد و Notarization در macOS و امضای Windows نیز در صورت انتشار عمومی باید برنامه‌ریزی شود.</p>
+</section>
+
+<section id="security"><h2>۹. امنیت و حریم خصوصی</h2>
+<ul><li>API Key فقط در Credential Store سیستم‌عامل نگهداری شود؛ در SQLite، JSON، Log یا گزارش خطا نوشته نشود.</li><li>محتوای صوتی و متن تشخیص‌داده‌شده به‌صورت پیش‌فرض وارد Log نشود.</li><li>Logها فقط رویدادهای فنی، شناسه Job، زمان اجرا و کد خطا را ثبت کنند؛ داده حساس حذف یا Mask شود.</li><li>آپلود فایل به Gemini فقط پس از انتخاب مسیر Cloud توسط کاربر انجام شود.</li><li>فایل‌های ابری موقت پس از پردازش حذف شوند؛ در صورت شکست حذف، وضعیت و راهکار Retry ثبت شود.</li><li>Proxy و TLS باید از کتابخانه معتبر و تنظیمات امن استفاده کنند.</li><li>برای فایل‌های موقت، مسیر اختصاصی برنامه و مجوزهای محدود استفاده شود.</li><li>در UI مشخص باشد پردازش Local است یا Cloud؛ کاربر نباید درباره ارسال داده ابهام داشته باشد.</li><li>داده‌های تاریخچه و فایل‌های خروجی تحت کنترل کاربر باشند و گزینه پاک‌سازی داشته باشند.</li></ul>
+</section>
+
+<section id="storage"><h2>۱۰. ذخیره‌سازی و داده</h2>
+<h3>SQLite برای چه داده‌هایی؟</h3><ul><li>شناسه Job، نام فایل و Fingerprint.</li><li>زمان شروع و پایان، وضعیت، درصد پیشرفت و Engine انتخاب‌شده.</li><li>وضعیت Chunkها و اطلاعات لازم برای Resume.</li><li>مسیر فایل خروجی و تنظیمات غیرحساس مربوط به Job.</li><li>تاریخچه پردازش و نسخه Schema.</li></ul>
+<h3>JSON برای چه داده‌هایی؟</h3><p>تنظیمات عمومی مانند Engine پیش‌فرض، زبان، رفتار Hotkey، تنظیمات Smart mode، سیاست توقف Worker و ترجیحات UI. کلید API و داده‌های حساس در این فایل قرار نمی‌گیرند.</p>
+<h3>مدیریت نسخه داده</h3><p>برای SQLite migration version داشته باشیم تا ارتقای نسخه برنامه بدون از دست رفتن تاریخچه انجام شود. عملیات نوشتن مهم در تراکنش انجام شود. فایل دیتابیس در مسیر استاندارد داده برنامه هر سیستم‌عامل ذخیره شود، نه کنار فایل اجرایی.</p>
+</section>
+
+<section id="mobile"><h2>۱۱. توسعه احتمالی موبایل</h2>
+<p>در این تصمیم، هدف فوری نسخه دسکتاپ است؛ اما هسته Rust مستقل از Tauri طراحی می‌شود تا در آینده قابل استفاده مجدد باشد. Tauri 2 قابلیت هدف‌گیری موبایل نیز دارد، ولی نباید فرض کرد قابلیت‌های دسکتاپ روی Android و iOS بدون تغییر کار می‌کنند.</p>
+<ul><li><strong>قابل استفاده مجدد:</strong> منطق Job، مدل داده، قرارداد Engineها، پردازش متن و بخشی از هسته Rust.</li><li><strong>نیازمند بازطراحی:</strong> ضبط پس‌زمینه، Hotkey سراسری، دسترسی به فایل، Clipboard/Paste، مجوزها و چرخه عمر اپ موبایل.</li><li><strong>تصمیم آینده:</strong> اگر موبایل اولویت پیدا کرد، ابتدا امکان Tauri Mobile برای نیازهای واقعی آزمایش شود؛ در صورت نیاز به UX موبایل بسیار اختصاصی، Flutter یا UI Native می‌تواند پوسته دیگری باشد که به هسته مشترک متصل می‌شود.</li></ul>
+</section>
+
+<section id="license"><h2>۱۲. مجوز و اعلان‌های شخص ثالث</h2>
+<div class="notice green"><strong>تصمیم مصوب:</strong> مجوز کل Gooyesh از MIT به <span class="ltr">GPL-3.0-or-later</span> تغییر می‌کند. TinyASR در همان پروسه برنامه لینک می‌شود؛ جداسازی پروسه برای دور زدن مجوز لازم نیست و انجام نمی‌شود.</div>
+<p>در توزیع نسخه‌های مشتق‌شده، متن مجوز، اعلان حق‌نشر و کد منبع متناظر اجزای پوشش‌داده‌شده باید همراه محصول یا از مسیر قابل‌دسترسی ارائه شوند. جزئیات هر بسته انتشار در فایل <span class="ltr">THIRD_PARTY_NOTICES.md</span> ثبت می‌شود. این بخش جایگزین ارزیابی مجوز فایل‌های مدل، پیکربندی FFmpeg و اجزای توزیع‌شده در هر Release نیست.</p>
+<table><thead><tr><th>جزء</th><th>مجوز / اعلان</th><th>نکته انتشار</th></tr></thead><tbody>
+<tr><td>TinyASR و مدل فارسی</td><td>GPL-3.0</td><td>اعلان و منبع/نسخه دقیق کتابخانه و وزن‌های مدل ثبت شود.</td></tr>
+<tr><td>Silero VAD</td><td>MIT</td><td>متن مجوز و اعلان حق‌نشر همراه توزیع باشد.</td></tr>
+<tr><td>FFmpeg</td><td>طبق build واقعی، LGPL و در صورت فعال‌بودن اجزای GPL، GPL</td><td>پیکربندی و مجوز باینری sidecar هر پلتفرم در هر Release ثبت شود.</td></tr>
+<tr><td>داده آموزشی YODAS</td><td>CC BY 3.0</td><td>ارجاع و انتساب لازم مطابق شرایط منبع ثبت شود؛ داده خام فقط در صورت نیاز و مجاز بودن توزیع شود.</td></tr>
+</tbody></table>
+</section>
+
+<section id="migration"><h2>۱۳. برنامه مهاجرت از Swift به Rust</h2>
+<p>مهاجرت باید مرحله‌ای باشد. پروژه فعلی فقط یک UI ساده نیست؛ منطق مهمی مانند Chunking، Resume، Rate Limiter، آپلود فایل، مدیریت خطا و تولید SRT در آن وجود دارد. این رفتارها باید قبل از جایگزینی، مستند و با تست‌های مرجع ثبت شوند.</p>
+<ol><li><strong>ممیزی نسخه Swift:</strong> فهرست قابلیت‌ها، تنظیمات، رفتارهای خطا، فرمت‌ها و جریان‌های کاربری استخراج شود.</li><li><strong>تعریف قراردادهای داده:</strong> ساختار Job، Chunk، Transcript، Segment، تنظیمات و رویدادهای UI مشخص شود.</li><li><strong>ساخت هسته Rust مستقل:</strong> بدون وابستگی به Tauri، ابتدا مدل داده، صف Job، تاریخچه و منطق فایل پیاده شود.</li><li><strong>پیاده‌سازی Gemini Adapter:</strong> مسیر Cloud، Proxy، آپلود، حذف فایل موقت و Retry تست شود.</li><li><strong>پیاده‌سازی Audio/Platform Adapter:</strong> ابتدا یک سیستم‌عامل مرجع، سپس بقیه پلتفرم‌ها.</li><li><strong>ارزیابی TinyASR:</strong> کیفیت فارسی، حافظه، سرعت، streaming و مجوز بررسی شود؛ بعد از آن اتصال واقعی انجام شود.</li><li><strong>ساخت UI در Tauri:</strong> پنجره‌ها و فرمان‌ها به APIهای هسته متصل شوند.</li><li><strong>مهاجرت تاریخچه و تنظیمات:</strong> در صورت نیاز ابزار Import از نسخه قبلی تهیه شود.</li><li><strong>تست تطبیقی:</strong> ورودی‌های یکسان در نسخه قدیمی و جدید اجرا و خروجی/رفتار مقایسه شود.</li><li><strong>انتشار آزمایشی:</strong> ابتدا نسخه محدود، سپس انتشار عمومی پس از رفع خطاهای پلتفرمی.</li></ol>
+<div class="notice amber"><strong>مبنای مهاجرت:</strong> نسخه فعلی مخزن یک اپ Swift مخصوص macOS است. این سند معماری مقصد را تعریف می‌کند؛ کد Rust/Tauri و پشتیبانی Windows/Linux تا انجام فازهای نقشه راه پیاده‌سازی‌شده محسوب نمی‌شوند.</div>
+</section>
+
+<section id="testing"><h2>۱۴. تست و معیارهای پذیرش</h2>
+<h3>تست عملکرد و مصرف منابع</h3><ul><li>مصرف RAM و CPU در حالت Idle، ضبط، Local ASR و Cloud ASR جداگانه اندازه‌گیری شود.</li><li>زمان شروع برنامه و زمان باز شدن اولین پنجره ثبت شود.</li><li>زمان بارگذاری مدل، زمان پردازش صوت و نسبت زمان پردازش به مدت فایل اندازه‌گیری شود.</li><li>پس از توقف Worker، آزاد شدن حافظه و پایان پردازش بررسی شود.</li><li>رفتار در فایل‌های طولانی و چند فایل پشت سر هم تست شود.</li><li>در حالت Cloud، اطمینان حاصل شود مدل محلی بارگذاری نمی‌شود.</li><li>در نبود GitHub یا Hugging Face، بررسی/دانلود به‌روزرسانی با خطای روشن و امکان تلاش دوباره مدیریت شود.</li></ul>
+<h3>تست‌های عملکردی</h3><ul><li>فشردن و رهاکردن Hotkey در سناریوهای عادی و خطا.</li><li>Paste متن در برنامه‌های مختلف و مدیریت Clipboard.</li><li>قطع اینترنت، خطای Proxy، محدودیت API و Retry.</li><li>لغو Job، بستن برنامه هنگام پردازش و بازیابی پس از اجرای مجدد.</li><li>Resume پس از توقف اجباری و جلوگیری از پردازش دوباره Chunkهای کامل.</li><li>تولید صحیح متن فارسی، ترتیب راست‌به‌چپ و زمان‌بندی SRT.</li><li>عملکرد مجوزهای میکروفون، Accessibility و دسترسی فایل در هر سیستم‌عامل.</li></ul>
+<h3>معیار پذیرش نسخه اولیه</h3><table><thead><tr><th>حوزه</th><th>شرط پذیرش</th></tr></thead><tbody>
+<tr><td>Idle</td><td>هیچ مدل ASR یا پردازش غیرضروری فعال نباشد؛ مصرف پایه ثبت و قابل بازتولید باشد.</td></tr>
+<tr><td>Engine selection</td><td>انتخاب Local یا Cloud فقط همان مسیر را فعال کند.</td></tr>
+<tr><td>چرخه عمر TinyASR</td><td>بارگذاری lazy در Thread اختصاصی، تخلیه طبق مهلت تنظیم‌شده و سقف Thread قابل تنظیم باشد.</td></tr>
+<tr><td>فایل طولانی</td><td>پردازش Chunk-based و Resume بدون از دست رفتن وضعیت کار کند.</td></tr>
+<tr><td>خروجی</td><td>TXT و SRT مطابق قابلیت‌های Engine تولید شوند.</td></tr>
+<tr><td>امنیت</td><td>API Key و محتوای حساس در Log ذخیره نشوند.</td></tr>
+<tr><td>چندسکویی و انتشار</td><td>Build CI برای سیستم‌عامل‌های هدف؛ امضای کد و به‌روزرسانی امن نسخه‌ها برقرار باشد.</td></tr>
+</tbody></table>
+</section>
+
+<section id="structure"><h2>۱۵. ساختار پیشنهادی مخزن</h2>
+<p>سه crate/بخش اصلی نگه داشته می‌شود. سرویس‌ها تا زمانی که مرز مستقل و نیاز واقعی نداشته باشند در crateهای تازه جدا نمی‌شوند.</p>
+<div class="code">Gooyesh/
+├── crates/
+│   ├── gooyesh-core/       # Job, Engine, audio/files, SQLite, output
+│   └── gooyesh-platform/   # hotkey, clipboard, paste, keyring, tray
+├── apps/
+│   └── desktop/
+│       ├── src/            # Svelte or Preact + TypeScript + Vazirmatn
+│       └── src-tauri/      # Tauri commands, events, windows, updater
+├── resources/
+│   └── icons/
+├── docs/
+│   ├── architecture-fa.html
+│   └── THIRD_PARTY_NOTICES.md
+└── .github/
+    └── workflows/          # CI, releases, model upstream watcher</div>
+<h3>نکته درباره مدل‌ها</h3><p>مدل‌های حجیم داخل Installer قرار نمی‌گیرند. برنامه مانیفست Gooyesh را بررسی می‌کند، مدل را با هش و امضای مانیفست اعتبارسنجی می‌کند و سپس به‌صورت اتمی در پوشه داده برنامه قرار می‌دهد. نسخه قبلی برای rollback نگه‌داری می‌شود.</p>
+</section>
+
+<section id="roadmap"><h2>۱۶. نقشه راه اجرایی</h2>
+<div class="cols">
+<div class="card break"><h3>فاز ۰ · آزمون ریسک‌ها · ۱ تا ۲ هفته</h3><p>ارزیابی TinyASR روی ۳۰ تا ۵۰ نمونه فارسی؛ نمونه Hotkey و Auto-Paste روی macOS، Windows و GNOME Wayland؛ سنجش RAM وب‌ویو Idle با/بدون تخریب پنجره؛ سنجش زمان بارگذاری مدل. شکست هر مورد باعث بازبینی معماری پیش از فاز ۱ می‌شود.</p></div>
+<div class="card break"><h3>فاز ۱ · تثبیت نیازمندی‌ها</h3><p>ممیزی رفتار نسخه Swift، تعریف قراردادهای Job/Chunk/Transcript و تعیین پلتفرم‌ها و معیارهای پذیرش.</p></div>
+<div class="card break"><h3>فاز ۲ · هسته Rust</h3><p>سه crate مقصد، مدل داده، SQLite و migrationها، صف Job، خروجی و قرارداد Engineها.</p></div>
+<div class="card break"><h3>فاز ۳ · موتورهای Cloud و Local</h3><p>Gemini با Proxy/Rate limit/Resume در کنار TinyASR درون‌پروسه‌ای؛ TinyASR پیش‌فرض Push-to-Talk و Gemini پیش‌فرض فایل.</p></div>
+<div class="card break"><h3>فاز ۴ · صوت و Platform Services</h3><p>symphonia، FFmpeg sidecar، cpal، rubato، Hotkey، Clipboard، Paste و Keyring؛ پیش از تکمیل UI.</p></div>
+<div class="card break"><h3>فاز ۵ · رابط و چرخه پنجره</h3><p>Tauri 2 و Svelte یا Preact؛ destroy کامل WebView هنگام بستن پنجره و ساخت overlay فقط حین ضبط.</p></div>
+<div class="card break"><h3>فاز ۶ · تست چندسکویی</h3><p>CI مستقل macOS/Windows/Linux، تست کیفیت و عملکرد، دسترس‌پذیری، Wayland/X11 و import تنظیمات/تاریخچه لازم.</p></div>
+<div class="card break"><h3>فاز ۷ · امضا و بسته‌بندی</h3><p>گواهی ثابت macOS و امضای Windows؛ بدون امضای ثابت، updater خودکار macOS فعال نشود. انتشار Linux مطابق قالب بسته.</p></div>
+<div class="card break"><h3>فاز ۸ · به‌روزرسانی برنامه و مدل</h3><p>updater، latest.json، models.json، کلید updater در GitHub Secrets و پایش روزانه upstream با آزمون رگرسیون کیفیت.</p></div>
+<div class="card break"><h3>فاز ۹ · انتشار آزمایشی</h3><p>نسخه محدود، گزارش خطا، تکمیل راهنمای نصب و انتشار عمومی پس از عبور از معیارهای پذیرش.</p></div>
+</div>
+</section>
+
+<section id="updates"><h2>۱۷. به‌روزرسانی برنامه و مدل</h2>
+<h3>برنامه</h3><ul><li><span class="ltr">tauri-plugin-updater</span> از feed فایل <span class="ltr">latest.json</span> در GitHub Releases استفاده می‌کند؛ CI برای سه سیستم‌عامل metadata می‌سازد.</li><li>کلید امضای updater از امضای سیستم‌عامل جداست؛ کلید خصوصی فقط در GitHub Secrets نگه‌داری می‌شود.</li><li>چند ثانیه بعد از اجرا یک بررسی سبک انجام شود، سپس حداکثر هر ۲۴ ساعت همراه بررسی مدل؛ دکمه بررسی دستی نیز وجود داشته باشد.</li><li>دانلود از Proxy تنظیم‌شده پشتیبانی کند. نصب هنگام ضبط یا پردازش ممنوع است. کاربر «راه‌اندازی مجدد» یا «نصب هنگام خروج» را انتخاب کند و Jobها برای Resume ذخیره شوند.</li><li>کانال stable پیش‌فرض و beta اختیاری؛ تنظیم خودکار دانلود/اطلاع، فقط اطلاع یا خاموش.</li><li>در macOS updater خودکار تا داشتن امضای ثابت فعال نشود؛ در Linux برای AppImage به‌روزرسانی، و برای DEB/RPM اطلاع و پیوند انتشار ارائه شود.</li></ul>
+<h3>مدل TinyASR</h3><ul><li>مانیفست امضاشده <span class="ltr">models.json</span> نسخه، commit بالادستی، SHA-256، اندازه، حداقل نسخه برنامه، نسخه فرمت و URLهای mirror را مشخص کند.</li><li>GitHub Action روزانه upstream Hugging Face را بررسی کند؛ مدل جدید فقط پس از تست WER/CER فارسی و سازگاری کتابخانه منتشر شود. افت کیفیت یا ناسازگاری، Issue می‌سازد و مدل را منتشر نمی‌کند.</li><li>بررسی چند ثانیه پس از شروع، حداکثر روزی یک بار، یا با درخواست دستی؛ این تنها شبکه دوره‌ای مجاز است و قابل خاموش‌کردن است.</li><li>دانلود پس‌زمینه کم‌اولویت و قابل ادامه باشد؛ امضا و SHA-256 بررسی و سپس فایل موقت به‌شکل اتمی جابه‌جا شود. در نبود GitHub/Hugging Face، برنامه نسخه فعلی را نگه دارد و خطای قابل فهم و تلاش دوباره ارائه کند.</li><li>مدل جدید وسط Job یا ضبط اعمال نشود. نسخه قبلی برای rollback بماند؛ اگر مدل جدید بارگذاری نشد، بازگشت خودکار و دستی ممکن باشد. Job با Fingerprint نسخه مدل ثبت شود؛ Resume با مدل جدید هشدار بدهد.</li><li>اگر <span class="ltr">minAppVersion</span> بالاتر از نسخه فعلی است، مدل دانلود نشود و ابتدا آپدیت برنامه پیشنهاد شود.</li><li>حالت کاربر: خودکار، اطلاع و انتظار تأیید، یا خاموش. تصمیم دانلود مدل در اجرای نخست باید پیش از انتشار مشخص شود.</li></ul>
+</section>
+
+<section id="open"><h2>۱۸. مواردی که پیش از پیاده‌سازی باید نهایی شوند</h2>
+<ol><li><strong>هدف دقیق نسخه اول:</strong> آیا هر سه سیستم‌عامل از نسخه اول منتشر شوند یا ابتدا macOS به‌عنوان پلتفرم مرجع؟</li><li><strong>حداقل نسخه سیستم‌عامل:</strong> نسخه‌های دقیق macOS، Windows و توزیع‌ها/محیط‌های Linux.</li><li><strong>موتور محلی:</strong> تأیید کیفیت TinyASR برای فارسی و تصمیم مجوزی نهایی.</li><li><strong>رفتار Worker:</strong> توقف فوری، ۳۰ ثانیه یا زمان قابل تنظیم؛ با توجه به توازن RAM و سرعت شروع مجدد.</li><li><strong>مدیریت مدل:</strong> دانلود خودکار یا دانلود با تأیید کاربر، محل ذخیره و امکان حذف.</li><li><strong>Linux:</strong> پشتیبانی رسمی از Wayland، X11 یا هر دو و تعریف محیط‌های دسکتاپ تحت پشتیبانی.</li><li><strong>حریم خصوصی تاریخچه:</strong> ذخیره متن کامل یا فقط فراداده و مسیر خروجی.</li><li><strong>موبایل:</strong> آیا Android/iOS در افق محصول قرار دارد؟ هسته مستقل این امکان را تسهیل می‌کند اما تضمین نمی‌کند همه قابلیت‌های دسکتاپ روی موبایل قابل انتقال باشند.</li></ol>
+</section>
+
+<section><h2>۱۹. منابع و مراجع فنی</h2>
+<ul>
+<li><a href="https://tauri.app/">Tauri – وب‌سایت و مستندات رسمی</a></li>
+<li><a href="https://v2.tauri.app/">Tauri 2 Documentation</a></li>
+<li><a href="https://github.com/dkaraush/tinyasr">TinyASR – مخزن GitHub</a></li>
+<li><a href="https://huggingface.co/TelegramMessenger/TinyASR">TinyASR – مدل‌ها در Hugging Face</a></li>
+<li><a href="https://github.com/sdmjrfp/Gooyesh">Gooyesh – مخزن فعلی پروژه</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs">Google Gemini API Documentation</a></li>
+<li><a href="https://www.sqlite.org/docs.html">SQLite Documentation</a></li>
+</ul>
+<p class="small">مشخصات و قابلیت‌های کتابخانه‌ها و APIها ممکن است تغییر کنند. پیش از پیاده‌سازی باید نسخه‌های جاری، مجوزها، محدودیت پلتفرمی و مستندات رسمی دوباره بررسی شوند.</p>
+</section>
+</div>
+<footer class="foot">سند تصمیم معماری فنی Gooyesh · نسخه ۱.۱ · تهیه‌شده برای مبنای طراحی و برنامه‌ریزی توسعه · این سند معماری مصوب و نقشه مهاجرت است؛ قابلیت‌هایی که در فازهای مربوطه پیاده‌سازی و اعتبارسنجی نشده‌اند، آماده انتشار محسوب نمی‌شوند.</footer>
+</main></div>
+</body>
+</html>
