@@ -28,6 +28,7 @@ pub fn save_gemini_settings(
     gemini: State<'_, Arc<GeminiState>>,
     settings_repo: State<'_, Arc<SettingsRepository>>,
 ) -> Result<GeminiSettingsPublic, String> {
+    crate::system::gemini::sanitize_model_id(&settings.model)?;
     if let Some(key) = settings.api_key.as_deref().map(str::trim).filter(|key| !key.is_empty()) {
         let validated = crate::system::gemini::validate_api_key(key)?;
         save_gemini_api_key(&validated)?;
