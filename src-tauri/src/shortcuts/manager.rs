@@ -130,15 +130,14 @@ impl ShortcutManager {
         app: &AppHandle,
         new_settings: QuickDictationSettings,
     ) -> Result<(), String> {
+        // Register first so a conflict or invalid shortcut leaves the working
+        // shortcut and saved settings intact.
+        self.register_shortcut(app, &new_settings.shortcut, new_settings.enabled)?;
         {
             let mut s = self.settings.write();
             *s = new_settings.clone();
             self.state_machine.write().set_mode(new_settings.mode);
         }
-
-        // Always register the shortcut with the OS
-        self.register_shortcut(app, &new_settings.shortcut, new_settings.enabled)?;
-
         Ok(())
     }
 
@@ -148,14 +147,15 @@ impl ShortcutManager {
         shortcut_str: &str,
         enabled: bool,
     ) -> Result<(), String> {
-        // Unregister previous
-        if let Some(prev) = self.registered_shortcut.write().take() {
-            if let Ok(sc) = prev.parse::<Shortcut>() {
-                let _ = app.global_shortcut().unregister(sc);
-            }
-        }
+        let previous = self.registered_shortcut.read().clone();
 
         if !enabled || shortcut_str.trim().is_empty() {
+            if let Some(prev) = previous {
+                if let Ok(sc) = prev.parse::<Shortcut>() {
+                    let _ = app.global_shortcut().unregister(sc);
+                }
+            }
+            *self.registered_shortcut.write() = None;
             log::info!("Global shortcut disabled by settings.");
             return Ok(());
         }
@@ -164,9 +164,20 @@ impl ShortcutManager {
             .parse::<Shortcut>()
             .map_err(|e| format!("Invalid shortcut format '{shortcut_str}': {e}"))?;
 
+        if previous.as_deref() == Some(shortcut_str) {
+            return Ok(());
+        }
+
+        // Keep the old registration alive until the replacement is accepted by the OS.
         app.global_shortcut()
             .register(shortcut)
             .map_err(|e| format!("Failed to register global shortcut '{shortcut_str}': {e}"))?;
+
+        if let Some(prev) = previous {
+            if let Ok(sc) = prev.parse::<Shortcut>() {
+                let _ = app.global_shortcut().unregister(sc);
+            }
+        }
 
         *self.registered_shortcut.write() = Some(shortcut_str.to_string());
         log::info!(
