@@ -150,13 +150,21 @@ pub fn run() {
                     _ => (GeminiSettings::default(), false),
                 };
                 let legacy_key = saved_gemini.api_key.clone();
+                // The legacy SQLite copy is only discarded once the OS credential store
+                // has verifiably persisted the key; otherwise it is kept so it is not lost.
+                let mut key_secured = false;
                 match load_gemini_api_key() {
-                    Ok(Some(secret)) => saved_gemini.api_key = secret,
+                    Ok(Some(secret)) => {
+                        saved_gemini.api_key = secret;
+                        key_secured = true;
+                    }
                     Ok(None) if !legacy_key.trim().is_empty() => {
-                        // One-time migration from legacy SQLite settings to the OS credential store.
                         match save_gemini_api_key(&legacy_key) {
-                            Ok(()) => log::info!("Migrated Gemini API key to the OS credential store."),
-                            Err(_) => log::warn!("Could not migrate Gemini API key to the OS credential store; it remains available for this session."),
+                            Ok(()) => {
+                                key_secured = true;
+                                log::info!("Migrated Gemini API key to the OS credential store.");
+                            }
+                            Err(_) => log::warn!("Could not migrate Gemini API key to the OS credential store; the legacy copy is kept until migration succeeds."),
                         }
                     }
                     Ok(None) => saved_gemini.api_key.clear(),
@@ -171,9 +179,10 @@ pub fn run() {
                     Ok(Some(raw)) => serde_json::from_str::<ExecutionMode>(&raw).unwrap_or_default(),
                     _ => ExecutionMode::Offline,
                 };
-                let mut persisted_gemini = saved_gemini.clone();
-                persisted_gemini.api_key.clear();
-                if gemini_migrated || !legacy_key.trim().is_empty() {
+                let legacy_key_present = !legacy_key.trim().is_empty();
+                if gemini_migrated || (legacy_key_present && key_secured) {
+                    let mut persisted_gemini = saved_gemini.clone();
+                    persisted_gemini.api_key = if key_secured { String::new() } else { legacy_key.clone() };
                     if let Ok(serialized) = serde_json::to_string(&persisted_gemini) {
                         let _ = settings_repo.set(GEMINI_SETTINGS_KEY, &serialized);
                         if gemini_migrated {

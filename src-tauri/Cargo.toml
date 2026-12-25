@@ -3,6 +3,7 @@ name = "gooyesh"
 version = "2.0.1"
 description = "Gooyesh — Offline Persian & English Speech Recognition Studio"
 edition = "2021"
+license = "GPL-3.0-or-later"
 
 [lib]
 name = "gooyesh_lib"
@@ -31,6 +32,8 @@ env_logger = "0.11"
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1.10", features = ["v4"] }
 base64 = "0.22"
+gooyesh-core = { path = "../crates/gooyesh-core" }
+gooyesh-platform = { path = "../crates/gooyesh-platform" }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
@@ -39,7 +42,6 @@ opus = "0.4.0"
 sherpa-onnx = "2.0.3"
 ureq = { version = "2.10", default-features = false, features = ["json", "native-tls"] }
 native-tls = "0.2"
-keyring = "3.6"
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 ureq = { version = "2.10", default-features = false, features = ["json", "tls"] }
@@ -54,15 +56,4 @@ windows-sys = { version = "0.59", features = [
     "Win32_System_DataExchange",
 ] }
 
-# Ensure tinyasr and numerical crates run at full release speed even during `npm run tauri dev`
-[profile.dev.package.tinyasr]
-opt-level = 3
-
-[profile.dev.package."*"]
-opt-level = 2
-
-[profile.release]
-opt-level = 3
-lto = "thin"
-codegen-units = 1
-panic = "abort"
+# Build profiles live in the workspace root Cargo.toml.

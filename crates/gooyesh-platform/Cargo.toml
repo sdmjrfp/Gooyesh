@@ -1,0 +1,20 @@
+[package]
+name = "gooyesh-platform"
+version = "0.1.0"
+description = "Operating-system services for Gooyesh (credential store and other platform adapters)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+log = "0.4"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+# keyring 3 has no default backend: without these features it silently falls back
+# to an in-memory mock store and nothing is persisted.
+keyring = { version = "3.6", features = [
+    "apple-native",
+    "windows-native",
+    "linux-native-sync-persistent",
+    "crypto-rust",
+] }

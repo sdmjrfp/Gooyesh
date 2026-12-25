@@ -285,55 +285,25 @@ impl Default for GeminiState {
 }
 
 
-/// Store the Gemini API key in the operating system credential store.
+/// Store the Gemini API key in the operating system credential store and confirm it can be read back.
 pub fn save_gemini_api_key(secret: &str) -> Result<(), String> {
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    {
-        let entry = keyring::Entry::new("ir.gooyesh.desktop", "gemini-api-key")
-            .map_err(|_| "Could not access the operating system credential store.".to_string())?;
-        entry.set_password(secret)
-            .map_err(|_| "Could not store the Gemini API key in the operating system credential store.".to_string())
-    }
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    {
-        let _ = secret;
-        Err("Secure Gemini key storage is unavailable on this platform.".to_string())
-    }
+    gooyesh_platform::credentials::GEMINI_API_KEY
+        .save_verified(secret)
+        .map_err(|e| format!("Could not store the Gemini API key in the operating system credential store: {e}"))
 }
 
 /// Read the Gemini API key from the operating system credential store.
 pub fn load_gemini_api_key() -> Result<Option<String>, String> {
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    {
-        let entry = keyring::Entry::new("ir.gooyesh.desktop", "gemini-api-key")
-            .map_err(|_| "Could not access the operating system credential store.".to_string())?;
-        match entry.get_password() {
-            Ok(secret) => Ok(Some(secret)),
-            Err(keyring::Error::NoEntry) => Ok(None),
-            Err(_) => Err("Could not read the Gemini API key from the operating system credential store.".to_string()),
-        }
-    }
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    {
-        Err("Secure Gemini key storage is unavailable on this platform.".to_string())
-    }
+    gooyesh_platform::credentials::GEMINI_API_KEY
+        .load()
+        .map_err(|e| format!("Could not read the Gemini API key from the operating system credential store: {e}"))
 }
 
 /// Remove the Gemini API key from the operating system credential store.
 pub fn clear_stored_gemini_api_key() -> Result<(), String> {
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    {
-        let entry = keyring::Entry::new("ir.gooyesh.desktop", "gemini-api-key")
-            .map_err(|_| "Could not access the operating system credential store.".to_string())?;
-        match entry.delete_credential() {
-            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-            Err(_) => Err("Could not remove the Gemini API key from the operating system credential store.".to_string()),
-        }
-    }
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    {
-        Ok(())
-    }
+    gooyesh_platform::credentials::GEMINI_API_KEY
+        .clear()
+        .map_err(|e| format!("Could not remove the Gemini API key from the operating system credential store: {e}"))
 }
 
 pub fn mask_api_key(key: &str) -> String {
