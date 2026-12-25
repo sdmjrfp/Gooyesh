@@ -1,6 +1,6 @@
 //! OS-facing interfaces. Platform-specific implementations are added by target crate.
 
-use std::path::Path;
+use std::path::PathBuf;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -30,5 +30,5 @@ pub trait CredentialStore {
 }
 
 pub trait ModelStorage {
-    fn model_path(&self, model_id: &str) -> Result<Box<dyn AsRef<Path>>, PlatformError>;
+    fn model_path(&self, model_id: &str) -> Result<PathBuf, PlatformError>;
 }
