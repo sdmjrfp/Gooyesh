@@ -6,4 +6,5 @@ license.workspace = true
 
 [dependencies]
 gooyesh-core = { path = "../gooyesh-core" }
+keyring.workspace = true
 thiserror.workspace = true
