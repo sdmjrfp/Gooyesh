@@ -105,14 +105,6 @@ fn test_multi_model_import_coexistence_switching_and_persistence() {
     };
     let temp_root =
         std::env::temp_dir().join(format!("gooyesh_model_test_{}", uuid::Uuid::new_v4()));
-    let asr_src_gz = temp_root.join("source-en-fa.tzf.gz");
-    let vad_src_gz = temp_root.join("source-silero_vad.onnx.gz");
-    std::fs::create_dir_all(&temp_root).unwrap();
-    std::fs::write(&asr_src_gz, asr_gz).unwrap();
-    std::fs::write(&vad_src_gz, vad_gz).unwrap();
-
-    let temp_root =
-        std::env::temp_dir().join(format!("voxalocal_model_test_{}", uuid::Uuid::new_v4()));
     let src_dir = temp_root.join("sources");
     let app_data_dir = temp_root.join("appdata");
     std::fs::create_dir_all(&src_dir).unwrap();
@@ -124,9 +116,9 @@ fn test_multi_model_import_coexistence_switching_and_persistence() {
     let shenava_src = src_dir.join("shenava-rizeh-v1.6.tzf.gz");
     let vad_src = src_dir.join("silero_vad.onnx.gz");
     let bad_src = src_dir.join("corrupt-model.tzf");
-    std::fs::copy(&asr_src_gz, &en_fa_src).unwrap();
-    std::fs::copy(&asr_src_gz, &shenava_src).unwrap();
-    std::fs::copy(&vad_src_gz, &vad_src).unwrap();
+    std::fs::write(&en_fa_src, &asr_gz).unwrap();
+    std::fs::write(&shenava_src, &asr_gz).unwrap();
+    std::fs::write(&vad_src, &vad_gz).unwrap();
     std::fs::write(&bad_src, b"NOT_A_TZF_FILE").unwrap();
 
     let manager = ModelManager::new(&app_data_dir);
