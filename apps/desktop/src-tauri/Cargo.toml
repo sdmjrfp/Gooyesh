@@ -9,5 +9,6 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 gooyesh-core = { path = "../../../crates/gooyesh-core" }
+gooyesh-platform = { path = "../../../crates/gooyesh-platform" }
 serde.workspace = true
 tauri = { version = "2", features = [] }
