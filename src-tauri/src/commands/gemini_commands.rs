@@ -6,7 +6,7 @@ use crate::commands::file_commands::{
 };
 use crate::storage::SettingsRepository;
 use crate::system::gemini::{
-    enhance_text_with_gemini, test_gemini_api, transcribe_audio_file_with_gemini,
+    clear_stored_gemini_api_key, enhance_text_with_gemini, save_gemini_api_key, test_gemini_api, transcribe_audio_file_with_gemini,
     transcribe_audio_pcm_with_gemini, ExecutionMode, ExecutionModePayload, GeminiPromptPreset,
     GeminiSettingsPublic, GeminiSettingsUpdate, GeminiState, GeminiTestResult, EXECUTION_MODE_KEY,
     GEMINI_SETTINGS_KEY,
@@ -28,8 +28,14 @@ pub fn save_gemini_settings(
     gemini: State<'_, Arc<GeminiState>>,
     settings_repo: State<'_, Arc<SettingsRepository>>,
 ) -> Result<GeminiSettingsPublic, String> {
+    if let Some(key) = settings.api_key.as_deref().map(str::trim).filter(|key| !key.is_empty()) {
+        let validated = crate::system::gemini::validate_api_key(key)?;
+        save_gemini_api_key(&validated)?;
+    }
     let updated = gemini.apply_update(settings)?;
-    let serialized = serde_json::to_string(&updated)
+    let mut persisted = updated.clone();
+    persisted.api_key.clear();
+    let serialized = serde_json::to_string(&persisted)
         .map_err(|e| format!("Failed to serialize Gemini settings: {e}"))?;
     settings_repo.set(GEMINI_SETTINGS_KEY, &serialized)?;
     let _ = app.emit(
@@ -45,6 +51,7 @@ pub fn delete_gemini_api_key(
     gemini: State<'_, Arc<GeminiState>>,
     settings_repo: State<'_, Arc<SettingsRepository>>,
 ) -> Result<GeminiSettingsPublic, String> {
+    clear_stored_gemini_api_key()?;
     let updated = gemini.clear_api_key();
     let serialized = serde_json::to_string(&updated)
         .map_err(|e| format!("Failed to serialize Gemini settings: {e}"))?;

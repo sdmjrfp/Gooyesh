@@ -57,6 +57,7 @@ Optional hands-free wake-word detection (`Hey Voxa`) uses **Sherpa-ONNX** and th
 - **React**: MIT
 - **Tailwind CSS**: MIT
 - **Lucide Icons**: ISC
+- **keyring**: MIT / Apache-2.0
 
 
 ## Upstream source

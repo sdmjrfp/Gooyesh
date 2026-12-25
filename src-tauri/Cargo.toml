@@ -39,6 +39,7 @@ opus = "0.4.0"
 sherpa-onnx = "2.0.3"
 ureq = { version = "2.10", default-features = false, features = ["json", "native-tls"] }
 native-tls = "0.2"
+keyring = "3.6"
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 ureq = { version = "2.10", default-features = false, features = ["json", "tls"] }

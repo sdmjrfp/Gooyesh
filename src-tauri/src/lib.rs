@@ -23,7 +23,7 @@ use crate::commands::*;
 use crate::shortcuts::manager::{QuickDictationSettings, ShortcutManager};
 use crate::storage::{Database, HistoryRepository, SettingsRepository};
 use crate::system::gemini::{
-    ExecutionMode, GeminiSettings, GeminiState, EXECUTION_MODE_KEY, GEMINI_SETTINGS_KEY,
+    load_gemini_api_key, save_gemini_api_key, ExecutionMode, GeminiSettings, GeminiState, EXECUTION_MODE_KEY, GEMINI_SETTINGS_KEY,
 };
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 use crate::tray::manager::TrayManager;
@@ -145,23 +145,42 @@ pub fn run() {
                 let file_transcription_manager = Arc::new(crate::commands::file_commands::FileTranscriptionManager::default());
                 let updater_state = Arc::new(crate::system::updater::UpdaterState::new(app_data_dir.clone()));
                 let gemini_state = Arc::new(GeminiState::new());
-                let (saved_gemini, gemini_migrated) = match settings_repo.get(GEMINI_SETTINGS_KEY) {
+                let (mut saved_gemini, gemini_migrated) = match settings_repo.get(GEMINI_SETTINGS_KEY) {
                     Ok(Some(raw)) => GeminiSettings::from_persisted_json_with_migration(&raw),
                     _ => (GeminiSettings::default(), false),
                 };
-                if gemini_migrated {
-                    if let Ok(serialized) = serde_json::to_string(&saved_gemini) {
-                        let _ = settings_repo.set(GEMINI_SETTINGS_KEY, &serialized);
-                        log::info!(
-                            "Migrated legacy Gemini model selection to '{}'.",
-                            saved_gemini.model
-                        );
+                let legacy_key = saved_gemini.api_key.clone();
+                match load_gemini_api_key() {
+                    Ok(Some(secret)) => saved_gemini.api_key = secret,
+                    Ok(None) if !legacy_key.trim().is_empty() => {
+                        // One-time migration from legacy SQLite settings to the OS credential store.
+                        match save_gemini_api_key(&legacy_key) {
+                            Ok(()) => log::info!("Migrated Gemini API key to the OS credential store."),
+                            Err(_) => log::warn!("Could not migrate Gemini API key to the OS credential store; it remains available for this session."),
+                        }
+                    }
+                    Ok(None) => saved_gemini.api_key.clear(),
+                    Err(_) => {
+                        log::warn!("Could not read Gemini API key from the OS credential store.");
+                        if legacy_key.trim().is_empty() {
+                            saved_gemini.api_key.clear();
+                        }
                     }
                 }
                 let saved_exec_mode = match settings_repo.get(EXECUTION_MODE_KEY) {
                     Ok(Some(raw)) => serde_json::from_str::<ExecutionMode>(&raw).unwrap_or_default(),
                     _ => ExecutionMode::Offline,
                 };
+                let mut persisted_gemini = saved_gemini.clone();
+                persisted_gemini.api_key.clear();
+                if gemini_migrated || !legacy_key.trim().is_empty() {
+                    if let Ok(serialized) = serde_json::to_string(&persisted_gemini) {
+                        let _ = settings_repo.set(GEMINI_SETTINGS_KEY, &serialized);
+                        if gemini_migrated {
+                            log::info!("Migrated legacy Gemini model selection to '{}'.", saved_gemini.model);
+                        }
+                    }
+                }
                 gemini_state.hydrate(saved_gemini, saved_exec_mode);
 
                 #[cfg(not(any(target_os = "android", target_os = "ios")))]
