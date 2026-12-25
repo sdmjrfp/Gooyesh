@@ -1,5 +1,7 @@
 //! Domain contracts shared by Gooyesh desktop and platform adapters.
 
+pub mod database;
+
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -15,6 +17,18 @@ pub enum EngineKind {
 pub enum AudioSource {
     PushToTalk,
     File,
+}
+
+impl EngineKind {
+    pub const fn as_str(self) -> &'static str {
+        match self { Self::TinyAsr => "tiny_asr", Self::Gemini => "gemini" }
+    }
+}
+
+impl AudioSource {
+    pub const fn as_str(self) -> &'static str {
+        match self { Self::PushToTalk => "push_to_talk", Self::File => "file" }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
