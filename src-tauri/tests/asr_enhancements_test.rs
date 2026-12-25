@@ -92,13 +92,13 @@ fn custom_dictionary_normalizes_compounds_and_long_typos_without_corrupting_norm
 
     let words = vec![
         WordItem {
-            text: "voxa".into(),
+            text: "goo".into(),
             start: 0.0,
             end: 0.3,
             join: false,
         },
         WordItem {
-            text: "local,".into(),
+            text: "yesh,".into(),
             start: 0.3,
             end: 0.6,
             join: false,
