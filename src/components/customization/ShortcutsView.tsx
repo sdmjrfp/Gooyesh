@@ -27,13 +27,15 @@ export const ShortcutsView: React.FC = () => {
   }, []);
 
   const handleSave = async (updated: QuickDictationSettings) => {
-    setSettings(updated);
+    const previous = settings;
     setErrorMsg(null);
     try {
       await invoke('update_quick_dictation_settings', { settings: updated });
+      setSettings(updated);
       setSavedFeedback(true);
       setTimeout(() => setSavedFeedback(false), 2000);
     } catch (err: any) {
+      setSettings(previous);
       setErrorMsg(String(err));
     }
   };
@@ -43,6 +45,10 @@ export const ShortcutsView: React.FC = () => {
     e.preventDefault();
     e.stopPropagation();
 
+    if (e.key === 'Escape') {
+      setIsRecording(false);
+      return;
+    }
     if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
 
     const parts: string[] = [];
