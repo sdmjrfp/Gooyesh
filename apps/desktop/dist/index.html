@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>گویش</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f6f8fb; color: #17212b; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main { max-width: 58rem; margin: 3rem auto; padding: 0 1rem 3rem; }
+      header, section { background: white; border: 1px solid #e4e9ef; border-radius: 1rem; padding: 1.25rem 1.5rem; margin: 1rem 0; }
+      h1, h2, p { margin-top: 0; }
+      p { color: #52606d; line-height: 1.8; }
+      label { display: block; margin: .75rem 0 .3rem; font-weight: 600; }
+      input, select, button { font: inherit; padding: .65rem .8rem; border: 1px solid #cbd5df; border-radius: .5rem; }
+      input, select { width: 100%; background: white; }
+      button { cursor: pointer; background: #145da0; color: white; border-color: #145da0; margin-top: .8rem; }
+      button.secondary { background: white; color: #145da0; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(12rem,1fr)); gap: 1rem; }
+      .notice { background: #fff6db; color: #644c0c; padding: .8rem 1rem; border-radius: .6rem; }
+      .muted { font-size: .9rem; color: #687784; }
+      #jobs { padding: 0; list-style: none; }
+      #jobs li { border-top: 1px solid #edf0f3; padding: .8rem 0; overflow-wrap: anywhere; }
+      #message { min-height: 1.5rem; color: #135a9e; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>گویش</h1>
+        <p>پوستهٔ دسکتاپ Rust/Tauri و پایگاه محلی آماده است.</p>
+        <div class="notice">در این مرحله ثبت و نمایش Jobها فعال است. ضبط میکروفون و تبدیل صوت هنوز به موتورهای گفتار وصل نشده‌اند.</div>
+      </header>
+      <section>
+        <h2>ثبت Job</h2>
+        <div class="grid">
+          <div>
+            <label for="source">نوع ورودی</label>
+            <select id="source">
+              <option value="push_to_talk">گفتار فشاری · TinyASR</option>
+              <option value="file">فایل صوتی · Gemini</option>
+            </select>
+          </div>
+          <div>
+            <label for="sourceName">نام فایل یا توضیح (اختیاری)</label>
+            <input id="sourceName" maxlength="240" placeholder="مثلاً جلسهٔ امروز" />
+          </div>
+        </div>
+        <button id="createJob">ثبت در تاریخچه</button>
+      </section>
+      <section>
+        <h2>تنظیمات runtime</h2>
+        <div class="grid">
+          <div>
+            <label for="idleUnload">تخلیهٔ مدل پس از (ثانیه)</label>
+            <input id="idleUnload" type="number" min="0" max="3600" value="300" />
+          </div>
+          <div>
+            <label for="workerThreads">تعداد worker</label>
+            <input id="workerThreads" type="number" min="1" max="16" value="4" />
+          </div>
+          <div>
+            <label for="updateMode">رفتار به‌روزرسانی</label>
+            <select id="updateMode">
+              <option value="notify">اطلاع‌رسانی</option>
+              <option value="automatic">خودکار</option>
+              <option value="off">خاموش</option>
+            </select>
+          </div>
+        </div>
+        <button class="secondary" id="saveSettings">ذخیرهٔ تنظیمات</button>
+      </section>
+      <section>
+        <h2>کلید Gemini</h2>
+        <p id="credentialStatus" class="muted">در حال بررسی مخزن امن سیستم‌عامل…</p>
+        <label for="geminiKey">کلید API</label>
+        <input id="geminiKey" type="password" autocomplete="new-password" maxlength="1024" placeholder="کلید فقط هنگام ذخیره ارسال می‌شود" />
+        <button id="saveKey">ذخیره در مخزن امن</button>
+        <button class="secondary" id="clearKey">حذف کلید ذخیره‌شده</button>
+      </section>
+      <section>
+        <h2>تاریخچه</h2>
+        <button class="secondary" id="refresh">به‌روزرسانی فهرست</button>
+        <ul id="jobs"></ul>
+        <p id="message" role="status" aria-live="polite"></p>
+      </section>
+      <p class="muted">کلید API در این تنظیمات ذخیره نمی‌شود؛ اتصال credential store سیستم‌عامل در مرحلهٔ بعد اضافه می‌شود.</p>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
