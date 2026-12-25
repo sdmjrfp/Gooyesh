@@ -72,6 +72,14 @@
         <button class="secondary" id="saveSettings">ذخیرهٔ تنظیمات</button>
       </section>
       <section>
+        <h2>کلید Gemini</h2>
+        <p id="credentialStatus" class="muted">در حال بررسی مخزن امن سیستم‌عامل…</p>
+        <label for="geminiKey">کلید API</label>
+        <input id="geminiKey" type="password" autocomplete="new-password" maxlength="1024" placeholder="کلید فقط هنگام ذخیره ارسال می‌شود" />
+        <button id="saveKey">ذخیره در مخزن امن</button>
+        <button class="secondary" id="clearKey">حذف کلید ذخیره‌شده</button>
+      </section>
+      <section>
         <h2>تاریخچه</h2>
         <button class="secondary" id="refresh">به‌روزرسانی فهرست</button>
         <ul id="jobs"></ul>
