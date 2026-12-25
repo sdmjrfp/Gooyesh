@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/gooyesh-core",
+  "crates/gooyesh-platform",
+  "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/sdmjrfp/Gooyesh"
+rust-version = "1.78"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
