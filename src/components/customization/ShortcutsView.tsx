@@ -75,7 +75,7 @@ export const ShortcutsView: React.FC = () => {
       window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('blur', handleWindowBlur);
     };
-  }, [isRecording, settings]);
+  }, [isRecording, settings, handleSave]);
 
   return (
     <div className="flex-1 overflow-y-auto p-8 max-w-4xl mx-auto space-y-6 font-sans select-none text-slate-200">
