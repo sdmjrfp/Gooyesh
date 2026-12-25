@@ -214,3 +214,85 @@ impl Database {
             .map_err(DatabaseError::from)
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChunkState {
+    Queued,
+    Running,
+    Completed,
+    Failed,
+}
+
+impl ChunkState {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Queued => "queued",
+            Self::Running => "running",
+            Self::Completed => "completed",
+            Self::Failed => "failed",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewChunk<'a> {
+    pub id: &'a str,
+    pub job_id: &'a str,
+    pub ordinal: i64,
+    pub start_ms: i64,
+    pub end_ms: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChunkRecord {
+    pub id: String,
+    pub job_id: String,
+    pub ordinal: i64,
+    pub start_ms: i64,
+    pub end_ms: i64,
+    pub state: String,
+    pub transcript: Option<String>,
+}
+
+impl Database {
+    pub fn create_chunk(&self, chunk: NewChunk<'_>) -> Result<(), DatabaseError> {
+        self.connection.execute(
+            "INSERT INTO chunks (id, job_id, ordinal, start_ms, end_ms, state)
+             VALUES (?1, ?2, ?3, ?4, ?5, 'queued')",
+            params![chunk.id, chunk.job_id, chunk.ordinal, chunk.start_ms, chunk.end_ms],
+        )?;
+        Ok(())
+    }
+
+    pub fn set_chunk_result(
+        &self,
+        id: &str,
+        state: ChunkState,
+        transcript: Option<&str>,
+    ) -> Result<bool, DatabaseError> {
+        let changed = self.connection.execute(
+            "UPDATE chunks SET state = ?2, transcript = ?3 WHERE id = ?1",
+            params![id, state.as_str(), transcript],
+        )?;
+        Ok(changed == 1)
+    }
+
+    pub fn list_chunks(&self, job_id: &str) -> Result<Vec<ChunkRecord>, DatabaseError> {
+        let mut statement = self.connection.prepare(
+            "SELECT id, job_id, ordinal, start_ms, end_ms, state, transcript
+             FROM chunks WHERE job_id = ?1 ORDER BY ordinal ASC",
+        )?;
+        let rows = statement.query_map([job_id], |row| {
+            Ok(ChunkRecord {
+                id: row.get(0)?,
+                job_id: row.get(1)?,
+                ordinal: row.get(2)?,
+                start_ms: row.get(3)?,
+                end_ms: row.get(4)?,
+                state: row.get(5)?,
+                transcript: row.get(6)?,
+            })
+        })?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(DatabaseError::from)
+    }
+}
