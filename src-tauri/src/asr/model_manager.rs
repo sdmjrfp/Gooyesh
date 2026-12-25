@@ -606,8 +606,8 @@ impl ModelManager {
 
     pub fn list_installed_models(&self) -> Vec<InstalledModelEntry> {
         let active = self.active_asr_filename.read().clone();
-        let is_loaded = self.loaded_models.read().is_some();
-        let vad_bytes = fs::read(self.models_dir.join("silero_vad.onnx")).ok();
+        let loaded = self.loaded_models.read().clone();
+        let is_loaded = loaded.is_some();
 
         let mut entries = Vec::new();
         if let Ok(read_dir) = fs::read_dir(&self.models_dir) {
@@ -627,10 +627,12 @@ impl ModelManager {
                     .and_then(|b| tinyasr::inspect_tzf_metadata(b).ok())
                     .map(ModelMetadataDto::from);
 
+                // Listing must not load every model into RAM; read languages from
+                // the loaded instance or from the TZF metadata instead.
                 let mut languages: Vec<String> = Vec::new();
-                if let (Some(ref r), Some(ref vad)) = (&raw, &vad_bytes) {
-                    if let Ok(m) = tinyasr::Models::load(tinyasr::Files { asr: r, vad }) {
-                        languages = m.langs().into_iter().map(|s| s.to_string()).collect();
+                if filename == active {
+                    if let Some(models) = loaded.as_ref() {
+                        languages = models.langs().into_iter().map(|s| s.to_string()).collect();
                     }
                 }
                 if languages.is_empty() {

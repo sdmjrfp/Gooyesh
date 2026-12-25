@@ -1,7 +1,9 @@
 use crossbeam_channel::bounded;
-use parking_lot::RwLock;
+use gooyesh_core::idle::{BusyGuard, IdleUnloader, DEFAULT_IDLE_UNLOAD_SECS};
+use parking_lot::{Mutex, RwLock};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
+use std::time::Duration;
 use tauri::AppHandle;
 use uuid::Uuid;
 
@@ -24,6 +26,15 @@ pub struct RecognitionSettings {
     pub beam_width: usize,     // 1: greedy, 4: default beam
     pub threads: usize,        // 1 to N
     pub auto_threads: bool,
+    /// Seconds an unused local model stays in RAM; 0 releases it as soon as work ends.
+    #[serde(default = "default_idle_unload_secs")]
+    pub idle_unload_secs: u64,
+}
+
+pub const MAX_IDLE_UNLOAD_SECS: u64 = 24 * 60 * 60;
+
+fn default_idle_unload_secs() -> u64 {
+    DEFAULT_IDLE_UNLOAD_SECS
 }
 
 impl Default for RecognitionSettings {
@@ -38,6 +49,7 @@ impl Default for RecognitionSettings {
             beam_width: 1, // GREEDY (beam 1) matching tinyasr web demo for instantaneous real-time word typing
             threads: default_threads,
             auto_threads: true,
+            idle_unload_secs: DEFAULT_IDLE_UNLOAD_SECS,
         }
     }
 }
@@ -90,17 +102,50 @@ pub struct AsrEngine {
     vocal_mode: Arc<RwLock<VocalModeConfig>>,
     custom_dictionary: Arc<RwLock<Vec<String>>>,
     active_session: Arc<RwLock<Option<ActiveSession>>>,
+    idle_unloader: IdleUnloader,
+    local_session_busy: Mutex<Option<BusyGuard>>,
 }
 
 impl AsrEngine {
     pub fn new(model_manager: Arc<ModelManager>) -> Self {
+        let settings = RecognitionSettings::default();
+        let unload_target = Arc::clone(&model_manager);
+        let idle_unloader = IdleUnloader::spawn(
+            Duration::from_secs(settings.idle_unload_secs),
+            move || {
+                if unload_target.loaded_models().is_some() {
+                    unload_target.unload_models();
+                    log::info!("Local ASR model released after the idle timeout.");
+                }
+            },
+        );
         Self {
             model_manager,
-            settings: Arc::new(RwLock::new(RecognitionSettings::default())),
+            settings: Arc::new(RwLock::new(settings)),
             vocal_mode: Arc::new(RwLock::new(VocalModeConfig::default())),
             custom_dictionary: Arc::new(RwLock::new(Vec::new())),
             active_session: Arc::new(RwLock::new(None)),
+            idle_unloader,
+            local_session_busy: Mutex::new(None),
         }
+    }
+
+    /// Marks local-model work (e.g. a file job); the idle timer starts when it drops.
+    pub fn local_work_guard(&self) -> BusyGuard {
+        self.idle_unloader.busy()
+    }
+
+    /// Starts the idle timer after a model was loaded outside a job.
+    pub fn schedule_idle_unload(&self) {
+        self.idle_unloader.schedule();
+    }
+
+    pub fn cancel_idle_unload(&self) {
+        self.idle_unloader.cancel();
+    }
+
+    fn release_local_session(&self) {
+        self.local_session_busy.lock().take();
     }
 
     pub fn settings(&self) -> RecognitionSettings {
@@ -132,13 +177,21 @@ impl AsrEngine {
         &self,
         new_settings: RecognitionSettings,
     ) -> Result<RecognitionSettings, String> {
+        let mut new_settings = new_settings;
+        new_settings.threads = new_settings.threads.clamp(1, 32);
+        new_settings.idle_unload_secs = new_settings.idle_unload_secs.min(MAX_IDLE_UNLOAD_SECS);
+        self.idle_unloader
+            .set_timeout(Duration::from_secs(new_settings.idle_unload_secs));
         let mut s = self.settings.write();
         *s = new_settings;
         log::info!("Updated ASR recognition settings: {:?}", *s);
         Ok(s.clone())
     }
 
+    /// Loads the local model on first use. The idle timer restarts when the
+    /// caller's work (recording session or file job) finishes.
     pub fn ensure_models_loaded(&self) -> Result<Arc<tinyasr::Models>, String> {
+        let _loading = self.idle_unloader.busy();
         if let Some(models) = self.model_manager.loaded_models() {
             return Ok(models);
         }
@@ -214,6 +267,7 @@ impl AsrEngine {
         };
 
         *session_guard = Some(active);
+        *self.local_session_busy.lock() = Some(self.idle_unloader.busy());
         log::info!("Recording session started [{:?}]: {}", origin, session_id);
         Ok(session_id)
     }
@@ -301,6 +355,9 @@ impl AsrEngine {
                 // Online Gemini worker runs HTTPS in the background and emits finalized events when ready.
                 drop(active.worker_handle.take());
             }
+            if !active.is_online {
+                self.release_local_session();
+            }
             log::info!(
                 "Recording session stopped [{:?}, online={}]: {}",
                 origin,
@@ -329,6 +386,9 @@ impl AsrEngine {
             if let Some(handle) = active.worker_handle.take() {
                 let _ = handle.join();
             }
+            if !active.is_online {
+                self.release_local_session();
+            }
             log::info!(
                 "Recording session cancelled [{:?}]: {}",
                 origin,
@@ -346,6 +406,9 @@ impl AsrEngine {
             let _ = active.command_sender.send(SessionCommand::Cancel);
             if let Some(handle) = active.worker_handle.take() {
                 let _ = handle.join();
+            }
+            if !active.is_online {
+                self.release_local_session();
             }
             log::info!("Recording session force-cancelled: {}", active.session_id);
         }

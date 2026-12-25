@@ -253,15 +253,8 @@ pub fn run() {
                 app.manage(Arc::clone(&updater_state));
                 app.manage(Arc::clone(&gemini_state));
 
-                // Pre-load ASR models in RAM in background for zero-latency dictation
-                let asr_engine_preload = Arc::clone(&asr_engine);
-                std::thread::spawn(move || {
-                    if let Err(e) = asr_engine_preload.ensure_models_loaded() {
-                        log::warn!("Background ASR model pre-load: {e}");
-                    } else {
-                        log::info!("ASR models successfully pre-loaded into RAM for zero-latency dictation.");
-                    }
-                });
+                // The local model is loaded lazily on the first local job and released
+                // after the configured idle timeout (see gooyesh_core::idle).
 
                 // Silent background GitHub Releases update check (only downloads if online & newer version exists)
                 let app_handle_upd = app.handle().clone();

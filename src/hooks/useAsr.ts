@@ -23,6 +23,7 @@ export function useAsr() {
     beamWidth: 1,
     threads: 4,
     autoThreads: true,
+    idleUnloadSecs: 300,
   });
   const [status, setStatus] = useState<
     'idle' | 'recording' | 'processing' | 'paused' | 'error' | 'cancelled'

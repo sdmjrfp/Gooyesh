@@ -121,6 +121,8 @@ export interface RecognitionSettings {
   beamWidth: number;
   threads: number;
   autoThreads: boolean;
+  /** Seconds an unused local model stays in RAM; 0 releases it immediately. */
+  idleUnloadSecs: number;
 }
 
 export interface QuickDictationSettings {

@@ -180,14 +180,20 @@ pub fn import_model_files(
 pub fn load_asr_models(
     threads: Option<usize>,
     model_manager: State<'_, Arc<ModelManager>>,
+    asr_engine: State<'_, Arc<AsrEngine>>,
 ) -> Result<ModelInfo, String> {
-    let th = threads.unwrap_or(4);
+    let th = threads.unwrap_or_else(|| asr_engine.settings().threads);
     model_manager.load_models(th)?;
+    asr_engine.schedule_idle_unload();
     Ok(model_manager.get_info())
 }
 
 #[tauri::command]
-pub fn unload_asr_models(model_manager: State<'_, Arc<ModelManager>>) -> Result<ModelInfo, String> {
+pub fn unload_asr_models(
+    model_manager: State<'_, Arc<ModelManager>>,
+    asr_engine: State<'_, Arc<AsrEngine>>,
+) -> Result<ModelInfo, String> {
+    asr_engine.cancel_idle_unload();
     model_manager.unload_models();
     Ok(model_manager.get_info())
 }
@@ -215,6 +221,7 @@ pub fn set_active_model(
     }
     let effective_threads = threads.unwrap_or_else(|| asr_engine.settings().threads);
     let info = model_manager.set_active_model(&filename, effective_threads)?;
+    asr_engine.schedule_idle_unload();
     let persisted_name = info.asr_filename.as_deref().unwrap_or(&filename);
     let _ = settings_repo.set("active_asr_model", persisted_name);
     Ok(info)

@@ -249,6 +249,26 @@ export const SystemView: React.FC<SystemViewProps> = ({
               <option value="8" className="bg-[#18191d] text-white">8 (بالاترین دقت)</option>
             </select>
           </div>
+
+          {/* Idle unload */}
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="text-xs text-slate-300">
+              {language === 'fa'
+                ? 'تخلیهٔ مدل محلی از RAM پس از بیکاری (دقیقه؛ ۰ = بلافاصله):'
+                : 'Release the local model after idle (minutes; 0 = immediately):'}
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="1440"
+              value={Math.round((localSettings.idleUnloadSecs ?? 300) / 60)}
+              onChange={(e) => {
+                const minutes = Math.min(1440, Math.max(0, parseInt(e.target.value) || 0));
+                setLocalSettings({ ...localSettings, idleUnloadSecs: minutes * 60 });
+              }}
+              className="w-full bg-[#121316] border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
+            />
+          </div>
         </div>
 
         <div className="flex justify-end pt-2">

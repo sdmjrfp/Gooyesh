@@ -1,4 +1,4 @@
-use crate::asr::{AsrEngine, ModelManager};
+use crate::asr::AsrEngine;
 use crate::commands::file_commands::{
     cancel_file_transcription_job, get_waveform_info, start_file_transcription_job,
     transcribe_file, FileTranscriptionManager, FileTranscriptionResult, FileWaveformInfo,
@@ -23,7 +23,6 @@ pub fn start_file_transcription(
     file_path: String,
     language_mode: Option<String>,
     beam_width: Option<usize>,
-    model_manager: State<'_, Arc<ModelManager>>,
     file_manager: State<'_, Arc<FileTranscriptionManager>>,
     asr_engine: State<'_, Arc<AsrEngine>>,
 ) -> Result<String, String> {
@@ -31,9 +30,12 @@ pub fn start_file_transcription(
     let lang = language_mode.unwrap_or_else(|| "fa".to_string());
     let beam = beam_width.unwrap_or(4);
 
+    let local_work = asr_engine.local_work_guard();
+    let models = asr_engine.ensure_models_loaded()?;
     start_file_transcription_job(
         app,
-        Arc::clone(&model_manager),
+        models,
+        local_work,
         Arc::clone(&file_manager),
         asr_engine.custom_dictionary(),
         &path,
@@ -54,11 +56,13 @@ pub fn transcribe_audio_file(
     file_path: String,
     language_mode: Option<String>,
     beam_width: Option<usize>,
-    model_manager: State<'_, Arc<ModelManager>>,
+    asr_engine: State<'_, Arc<AsrEngine>>,
 ) -> Result<FileTranscriptionResult, String> {
     let path = PathBuf::from(file_path);
     let lang = language_mode.unwrap_or_else(|| "fa".to_string());
     let beam = beam_width.unwrap_or(4);
 
-    transcribe_file(Arc::clone(&model_manager), &path, &lang, beam)
+    let _local_work = asr_engine.local_work_guard();
+    let models = asr_engine.ensure_models_loaded()?;
+    transcribe_file(models, &path, &lang, beam)
 }

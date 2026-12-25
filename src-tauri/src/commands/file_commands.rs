@@ -16,7 +16,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::asr::dictionary::apply_custom_dictionary;
 use crate::asr::events::WordItem;
-use crate::asr::model_manager::ModelManager;
+use gooyesh_core::idle::BusyGuard;
 use crate::audio::resampler::AudioResampler;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -409,7 +409,7 @@ fn resample_to_16k(raw_samples: Vec<f32>, sample_rate: u32) -> Result<Vec<f32>, 
 }
 
 pub fn transcribe_file(
-    model_manager: Arc<ModelManager>,
+    models: Arc<tinyasr::Models>,
     file_path: &Path,
     language_mode: &str,
     beam_width: usize,
@@ -418,10 +418,6 @@ pub fn transcribe_file(
         "Starting file transcription for {:?} (lang: {language_mode}, beam: {beam_width})",
         file_path
     );
-
-    let models = model_manager
-        .loaded_models()
-        .ok_or_else(|| "Models are not loaded. Please load models first.".to_string())?;
 
     let (raw_samples, sample_rate) = decode_audio_file(file_path)?;
     if raw_samples.is_empty() {
@@ -598,16 +594,14 @@ pub fn get_waveform_info(file_path: &Path, num_bars: usize) -> Result<FileWavefo
 
 pub fn start_file_transcription_job(
     app: AppHandle,
-    model_manager: Arc<ModelManager>,
+    models: Arc<tinyasr::Models>,
+    local_work: BusyGuard,
     file_manager: Arc<FileTranscriptionManager>,
     custom_dictionary: Vec<String>,
     file_path: &Path,
     language_mode: &str,
     beam_width: usize,
 ) -> Result<String, String> {
-    let models = model_manager
-        .loaded_models()
-        .ok_or_else(|| "Models are not loaded. Please load models first.".to_string())?;
 
     let file_path_buf = file_path.to_path_buf();
     let lang = language_mode.to_string();
@@ -619,6 +613,8 @@ pub fn start_file_transcription_job(
     let cancel_flag = Arc::clone(&file_manager.cancel_flag);
 
     std::thread::spawn(move || {
+        // Keeps the local model loaded until this job ends; the idle timer starts afterwards.
+        let _local_work = local_work;
         log::info!(
             "[FileTranscribe {thread_job_id}] Decoding audio file {:?}",
             file_path_buf
