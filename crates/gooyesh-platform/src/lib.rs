@@ -34,7 +34,7 @@ pub trait ModelStorage: Send + Sync {
     fn model_path(&self, model_id: &str) -> Result<PathBuf, PlatformError>;
 }
 
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Clone)]
 pub struct NativeCredentialStore {
     service: Arc<str>,
 }
@@ -50,7 +50,7 @@ impl NativeCredentialStore {
         if key.is_empty() || key.len() > 128 {
             return Err(PlatformError::Unavailable("invalid credential key"));
         }
-        keyring::v1::Entry::new(&self.service, key).map_err(|_| PlatformError::Failed)
+        keyring::v1::Entry::new(self.service.as_ref(), key).map_err(|_| PlatformError::Failed)
     }
 }
 
@@ -74,5 +74,11 @@ impl CredentialStore for NativeCredentialStore {
             Ok(()) | Err(keyring::v1::Error::NoEntry) => Ok(()),
             Err(_) => Err(PlatformError::Failed),
         }
+    }
+}
+
+impl Default for NativeCredentialStore {
+    fn default() -> Self {
+        Self::new()
     }
 }
