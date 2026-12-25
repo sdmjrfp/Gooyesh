@@ -40,33 +40,42 @@ export const ShortcutsView: React.FC = () => {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  useEffect(() => {
     if (!isRecording) return;
-    e.preventDefault();
-    e.stopPropagation();
 
-    if (e.key === 'Escape') {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.key === 'Escape') {
+        setIsRecording(false);
+        return;
+      }
+      if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+
+      const parts: string[] = [];
+      if (e.ctrlKey) parts.push('Ctrl');
+      if (e.altKey) parts.push('Alt');
+      if (e.shiftKey) parts.push('Shift');
+      if (e.metaKey) parts.push('Super');
+
+      let keyName = e.key;
+      if (keyName === ' ') keyName = 'Space';
+      else if (keyName.length === 1) keyName = keyName.toUpperCase();
+
+      parts.push(keyName);
       setIsRecording(false);
-      return;
-    }
-    if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+      void handleSave({ ...settings, shortcut: parts.join('+') });
+    };
 
-    const parts: string[] = [];
-    if (e.ctrlKey) parts.push('Ctrl');
-    if (e.altKey) parts.push('Alt');
-    if (e.shiftKey) parts.push('Shift');
-    if (e.metaKey) parts.push('Super');
-
-    let keyName = e.key;
-    if (keyName === ' ') keyName = 'Space';
-    else if (keyName.length === 1) keyName = keyName.toUpperCase();
-
-    parts.push(keyName);
-    const combo = parts.join('+');
-
-    setIsRecording(false);
-    handleSave({ ...settings, shortcut: combo });
-  };
+    window.addEventListener('keydown', handleKeyDown, true);
+    const handleWindowBlur = () => setIsRecording(false);
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, [isRecording, settings]);
 
   return (
     <div className="flex-1 overflow-y-auto p-8 max-w-4xl mx-auto space-y-6 font-sans select-none text-slate-200">
@@ -122,8 +131,6 @@ export const ShortcutsView: React.FC = () => {
           <button
             ref={recordBtnRef}
             onClick={() => setIsRecording(true)}
-            onKeyDown={handleKeyDown}
-            onBlur={() => setIsRecording(false)}
             className={`flex-1 py-4 px-6 rounded-2xl border text-center transition-all cursor-pointer shadow-inner ${
               isRecording
                 ? 'bg-cyan-500/10 border-cyan-400 text-cyan-300 ring-4 ring-cyan-500/20 animate-pulse font-bold text-sm'
