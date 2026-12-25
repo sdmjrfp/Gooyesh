@@ -1,0 +1,15 @@
+[package]
+name = "gooyesh-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+gooyesh-core = { path = "../../../crates/gooyesh-core" }
+serde.workspace = true
+tauri = { version = "2", features = [] }
+
+[build]
